@@ -1,0 +1,22 @@
+:root {
+  font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #20334a;
+  background: #f3f6fb;
+  font-size: 14px;
+  font-synthesis: none;
+  --blue: #2563eb;
+  --green: #12a150;
+  --line: #e5ebf4;
+  --muted: #8190a6;
+  --shadow: 0 3px 14px #233c6310;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: var(--blue);
+  text-decoration: none;
+}

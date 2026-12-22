@@ -1,0 +1,106 @@
+.app-select,
+.app-select-popper {
+  --el-color-primary: var(--blue);
+  --el-color-primary-light-9: #edf3ff;
+  --el-border-color: var(--line);
+  --el-border-color-hover: #c3d3eb;
+  --el-text-color-regular: #20334a;
+  --el-text-color-placeholder: #8190a6;
+  --el-font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: var(--el-font-family);
+}
+.app-select {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  width: 180px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 400;
+}
+label > .app-select {
+  width: 100%;
+}
+.app-select .el-select {
+  width: 100%;
+}
+.app-select .el-select__wrapper {
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.app-select .el-select__wrapper.is-focused {
+  box-shadow:
+    0 0 0 1px var(--blue) inset,
+    0 0 0 3px #2563eb14;
+}
+.app-select .el-select__input {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.app-select input.select-validity {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.app-select.is-invalid .el-select__wrapper {
+  box-shadow: 0 0 0 1px #d54242 inset;
+}
+.select-error {
+  margin-top: 6px;
+  color: #d54242;
+  font-size: 12px;
+}
+.app-select-popper.el-popper {
+  max-width: calc(100vw - 24px);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px #233c6320;
+}
+.app-select-popper .el-select-dropdown__item {
+  height: auto;
+  min-height: 36px;
+  padding: 8px 14px;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pagination .app-select {
+  width: 130px;
+}
+.assignment-form .app-select .el-select__wrapper {
+  min-height: 44px;
+  border-radius: 10px;
+  background: #fcfdff;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .toolbar .app-select {
+    flex: 1 1 140px;
+    min-width: 110px;
+  }
+  .app-select .el-select__wrapper {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-select *,
+  .app-select-popper {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="device-token" content="__CSRF_TOKEN__"><title>康复实训 · 设备问诊</title>
+ <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/training.css">
+ <script type="module" src="/training.js"></script>
+</head>
+<body>
+ <header><strong>康复临床实训平台</strong><span>设备问诊</span><nav><a href="/debug">屏幕调试</a><b id="account-name"></b><button id="logout" class="quiet" hidden>退出账号</button></nav></header>
+ <main>
+  <div class="heading"><p class="eyebrow">语音问诊 · 电脑与开发板协同</p><h1>和模拟患者聊一聊</h1><p>选择病例，了解患者的生活困难。患者回复会同步到开发板，也可以通过电脑朗读。</p></div>
+  <form id="login-form" class="login-panel">
+   <div><h2>使用学生账号登录</h2><p>与网页端共用病例和问诊记录。</p></div>
+   <div><label for="username">学生账号</label><input id="username" autocomplete="username" maxlength="128" required placeholder="输入学号或学生账号"></div>
+   <div><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" maxlength="256" required placeholder="输入登录密码"></div>
+   <button id="login-submit" type="submit">登录并选择病例</button>
+  </form>
+  <section id="selection" class="selection" hidden aria-label="问诊选择">
+   <div><label for="case">问诊病例</label><select id="case"></select></div>
+   <div><label for="assignment">关联作业</label><select id="assignment"><option value="">自主实训</option></select></div>
+   <button id="start-inquiry">开始问诊</button><p id="case-summary"></p>
+  </section>
+  <p id="training-status" class="notice" role="status" aria-live="polite">登录后可选择平台已发布的病例。语音识别在本机完成，发送后的文字会保存到平台。</p>
+  <div class="training-workspace">
+   <section class="conversation" aria-labelledby="conversation-title">
+    <div class="conversation-heading"><div><h2 id="conversation-title">康复问诊</h2><p id="inquiry-meta">从患者的主诉和生活困难开始</p></div><button id="finish-inquiry" class="secondary" disabled>结束并评分</button></div>
+    <div id="transcript" class="transcript" role="log" aria-live="polite" aria-label="问诊对话"></div>
+    <div id="conversation-empty" class="empty"><strong>准备好后，向患者问好</strong><p>先登录并开始问诊，再通过打字或语音提出问题。</p></div>
+    <div class="composer">
+     <label for="message">你的问题 <span class="optional">识别后可以校对文字</span></label>
+     <textarea id="message" rows="3" maxlength="2000" placeholder="例如：您现在最想解决哪一件生活中的困难？" disabled></textarea>
+     <div class="composer-actions"><div class="actions"><button id="listen" class="secondary" aria-pressed="false" disabled>语音输入</button><button id="stop" class="quiet">停止语音</button></div><button id="send-question" disabled>发送问题</button></div>
+     <div id="speech-meter" hidden><label for="audio-level">麦克风音量</label><meter id="audio-level" min="0" max="100" value="0">0</meter></div>
+     <p id="speech-source">SenseVoice 中文识别 · 仅使用电脑麦克风</p><p id="speech-warning" class="speech-warning" role="status" hidden></p>
+     <p id="speech-status" role="status" aria-live="polite">点击语音输入后才录音，最长 60 秒；原始声音不上传、不保存。</p>
+     <div class="playback"><label class="check"><input id="auto-speak" type="checkbox" checked>自动朗读患者回复</label><button id="speak" class="quiet" disabled>重播患者回复</button></div>
+     <p id="playback-status" class="hint" role="status"></p>
+    </div>
+    <section id="result" class="result" hidden aria-label="问诊评分"></section>
+   </section>
+   <aside>
+    <section class="receipt" aria-labelledby="receipt-title"><h2 id="receipt-title">开发板屏幕</h2>
+     <label for="port">设备串口</label><select id="port"><option value="">正在查找设备…</option></select>
+     <div class="actions device-actions"><button id="connect">连接板子</button><button id="refresh" class="secondary">刷新设备</button></div>
+     <p id="connection-state" role="status">未连接</p><p id="feedback" role="status">连接后，患者回复会自动显示到屏幕。</p>
+     <dl><div><dt>屏幕状态</dt><dd id="display-state">待连接</dd></div><div><dt>显示页码</dt><dd id="page-label">—</dd></div></dl>
+     <div class="pagination"><button id="previous" class="secondary" disabled>上一页</button><button id="next" class="secondary" disabled>下一页</button></div>
+     <button id="sync-reply" class="secondary" disabled>重新同步最近回复</button><p id="device-error" class="error" role="alert" hidden></p>
+     <p class="hint device-hint">长回复自动分页，也可短按板子侧面的 +/KEY 翻页。连接失败不影响问诊记录。</p>
+    </section>
+    <section class="guidance"><h2>练习引导</h2><p id="guidance-feedback">完成一轮对话后，这里会显示带教建议。</p><div id="guidance-questions"></div><ul id="guidance-missing"></ul></section>
+   </aside>
+  </div>
+  <footer>教学模拟患者 · 评分使用平台当前量规。电脑负责收音和朗读，开发板通过 USB 显示患者回复。</footer>
+ </main>
+</body>
+</html>

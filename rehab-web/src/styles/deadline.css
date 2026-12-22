@@ -1,0 +1,104 @@
+.assignment-deadline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.assignment-deadline-field > label {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.assignment-deadline-picker,
+.assignment-date-popper {
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-9: #f0f5ff;
+  --el-font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.assignment-deadline-picker.el-date-editor.el-input {
+  width: 100%;
+  height: 44px;
+}
+.assignment-deadline-picker .el-input__wrapper {
+  border-radius: 10px;
+  padding: 0 13px;
+  background: #fcfdff;
+  box-shadow: 0 0 0 1px #dce5f0 inset;
+}
+.assignment-deadline-picker .el-input__wrapper.is-focus {
+  box-shadow:
+    0 0 0 1px #83a8fa inset,
+    0 0 0 3px #2563eb0c;
+}
+.assignment-deadline-picker .el-input__inner,
+.assignment-date-popper .el-input__inner {
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+}
+.assignment-date-popper {
+  border-radius: 12px !important;
+  box-shadow: 0 8px 28px #233c6320 !important;
+  max-width: calc(100vw - 24px);
+}
+.assignment-date-popper .el-picker-panel {
+  border-radius: 12px;
+  max-width: calc(100vw - 26px);
+}
+.assignment-date-popper .el-date-picker__time-header {
+  padding: 12px;
+}
+.assignment-date-popper .el-date-picker__header-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.assignment-date-popper .el-picker-panel__icon-btn {
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+  min-height: 24px;
+  width: 22px;
+}
+.assignment-date-popper .el-picker-panel__content {
+  width: auto;
+  margin: 12px;
+}
+.assignment-date-popper .el-date-table th {
+  padding: 5px;
+  border-bottom: 1px solid #e5ebf4;
+}
+.assignment-date-popper .el-date-table td {
+  padding: 4px 0;
+  border: 0;
+}
+.assignment-date-popper .el-month-table td,
+.assignment-date-popper .el-year-table td {
+  padding: 12px 0;
+  border: 0;
+}
+.assignment-date-popper tbody tr:hover {
+  background: transparent;
+}
+.assignment-date-popper .el-picker-panel__footer {
+  padding: 10px 12px;
+  border-radius: 0 0 12px 12px;
+}
+.assignment-date-popper .el-button {
+  min-height: 30px;
+  border-radius: 7px;
+}
+.assignment-date-popper .el-time-panel__btn {
+  padding: 0 5px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.assignment-date-popper .el-time-panel {
+  left: auto;
+  right: 0;
+  border-radius: 10px;
+}

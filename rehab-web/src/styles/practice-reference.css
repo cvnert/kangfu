@@ -1,0 +1,136 @@
+/* A stable grid lets the reference rail and operation pane animate together. */
+.practice-shell .practice-layout {
+  --reference-width: 300px;
+  --reference-duration: 260ms;
+  --reference-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+  grid-template-columns: 0px minmax(0, 1fr);
+  column-gap: 0;
+  row-gap: 0;
+  align-items: start;
+  transition:
+    grid-template-columns var(--reference-duration) var(--reference-easing),
+    column-gap var(--reference-duration) var(--reference-easing);
+}
+.practice-shell .practice-layout.references-open {
+  grid-template-columns: var(--reference-width) minmax(0, 1fr);
+  column-gap: 12px;
+}
+.conversation-page > .practice-layout {
+  align-items: stretch;
+}
+.practice-shell .practice-aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  position: sticky;
+  top: 66px;
+  max-height: calc(100dvh - 82px);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-10px);
+  transition:
+    opacity 180ms ease,
+    transform var(--reference-duration) var(--reference-easing),
+    visibility 0s linear var(--reference-duration);
+}
+.practice-shell .references-open .practice-aside {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.conversation-page .practice-aside {
+  position: static;
+  max-height: none;
+}
+.reference-heading,
+.reference-content {
+  /* Avoid wrapping reference text repeatedly during horizontal animation. */
+  width: calc(var(--reference-width) - 2px);
+}
+.reference-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.reference-heading h2 {
+  font-size: 14px;
+}
+.reference-heading button {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border: 0;
+}
+.reference-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.practice-shell .practice-aside details {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+  padding: 14px;
+}
+.practice-shell .practice-aside details:last-child {
+  border-bottom: 0;
+}
+.practice-shell .practice-aside summary {
+  color: #334b68;
+}
+@media (max-width: 1050px) {
+  .practice-shell .practice-layout {
+    --reference-width: 270px;
+  }
+}
+@media (max-width: 800px) {
+  .practice-shell .practice-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0px minmax(0, 1fr);
+    transition:
+      grid-template-rows var(--reference-duration) var(--reference-easing),
+      row-gap var(--reference-duration) var(--reference-easing);
+  }
+  .practice-shell .practice-layout.references-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 240px minmax(0, 1fr);
+    column-gap: 0;
+    row-gap: 12px;
+  }
+  .practice-shell .practice-aside {
+    position: static;
+    height: 100%;
+    max-height: 240px;
+    transform: translateY(-8px);
+  }
+  .practice-shell .references-open .practice-aside {
+    transform: none;
+  }
+  .reference-heading,
+  .reference-content {
+    width: auto;
+  }
+  .practice-shell .workspace.conversation-workspace {
+    transition: min-height 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .practice-shell .workspace.conversation-workspace:has(.references-open) {
+    min-height: 820px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-shell .practice-layout,
+  .practice-shell .practice-aside,
+  .practice-shell .workspace.conversation-workspace {
+    transition: none;
+  }
+}

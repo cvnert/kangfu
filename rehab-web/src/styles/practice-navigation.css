@@ -1,0 +1,67 @@
+/* Keep orientation visible while preserving the compact practice workspace. */
+.practice-shell {
+  --practice-topbar: 54px;
+  --practice-sidebar: 180px;
+}
+.practice-shell .topbar {
+  height: var(--practice-topbar);
+  padding: 0 18px;
+}
+.practice-shell .topbar .brand {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.practice-shell .brand-icon {
+  width: 30px;
+  height: 30px;
+  box-shadow: none;
+}
+.practice-shell .mobile-toggle {
+  display: none;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+}
+.practice-shell .sidebar {
+  top: var(--practice-topbar);
+  width: var(--practice-sidebar);
+  transform: none;
+  box-shadow: none;
+}
+.practice-shell .workspace {
+  margin-left: var(--practice-sidebar);
+}
+.practice-shell .nav-backdrop {
+  display: none;
+}
+@media (max-width: 760px) {
+  .practice-shell .mobile-toggle {
+    display: flex;
+  }
+  .practice-shell .workspace {
+    margin-left: 0;
+  }
+  .practice-shell .sidebar {
+    width: 208px;
+    transform: translateX(-100%);
+    visibility: hidden;
+    box-shadow: 10px 0 30px #12233d15;
+  }
+  .practice-shell .sidebar.open {
+    transform: none;
+    visibility: visible;
+  }
+  .practice-shell .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--practice-topbar) 0 0;
+    z-index: 14;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #12233d55;
+  }
+  .practice-shell .nav-backdrop:hover:not(:disabled) {
+    background: #12233d55;
+  }
+}

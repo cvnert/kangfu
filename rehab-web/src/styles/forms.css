@@ -1,0 +1,151 @@
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+select,
+textarea {
+  outline-offset: 3px;
+}
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 16px;
+  color: inherit;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+button:hover:not(:disabled) {
+  background: #eef4ff;
+  border-color: #c8d8f8;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.primary {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+  box-shadow: 0 3px 9px #2563eb24;
+}
+.primary:hover:not(:disabled) {
+  background: #1c52c8;
+  border-color: #1c52c8;
+}
+.green-button {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.danger {
+  color: #d54242;
+}
+.subtle {
+  background: transparent;
+}
+.text-button {
+  border: 0;
+  background: none;
+  padding: 5px;
+  color: var(--blue);
+  box-shadow: none;
+}
+.icon-button {
+  padding: 6px 11px;
+  font-size: 19px;
+}
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 16px;
+  background: white;
+}
+.button-link.primary {
+  background: var(--blue);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+h2 {
+  font-size: 18px;
+}
+h3 {
+  font-size: 15px;
+}
+p {
+  line-height: 1.8;
+}
+small {
+  font-size: 12px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.eyebrow {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #20334a;
+  white-space: nowrap;
+}
+.brand-icon {
+  background: linear-gradient(135deg, #13ad5a, #09853b);
+  color: white;
+  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 25px;
+  box-shadow: 0 3px 8px #09994422;
+}
+.role-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #118747;
+  background: #e6f6ed;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  background: #e4f5eb;
+  color: #11974a;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+}

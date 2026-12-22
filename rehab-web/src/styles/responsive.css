@@ -1,0 +1,267 @@
+@media (min-width: 1700px) {
+  .chat-messages {
+    max-height: 62vh;
+  }
+}
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 180px;
+  }
+  .workspace {
+    margin-left: 180px;
+    padding: 93px 20px 20px;
+  }
+  .topbar {
+    padding: 0 20px;
+  }
+  .topbar-right {
+    gap: 10px;
+  }
+  .practice-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .two-column {
+    grid-template-columns: 1fr;
+  }
+  .row-editor {
+    grid-template-columns: 1fr 1.4fr auto;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    height: 60px;
+    padding: 0 13px;
+    gap: 8px;
+  }
+  .topbar .brand {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .topbar .brand-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 21px;
+  }
+  .role-tag {
+    display: none;
+  }
+  .topbar-right {
+    gap: 7px;
+  }
+  .user-meta {
+    display: none;
+  }
+  .mobile-toggle {
+    display: flex;
+    padding: 5px;
+  }
+  .sidebar {
+    transform: translateX(-100%);
+    top: 60px;
+    width: 208px;
+    box-shadow: 10px 0 30px #12233d15;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 60px 0 0;
+    z-index: 14;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: #12233d55;
+  }
+  .nav-backdrop:hover:not(:disabled) {
+    background: #12233d55;
+  }
+  .workspace {
+    margin: 0;
+    padding: 82px 14px 20px;
+  }
+  .page-head {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  .page-head .actions {
+    width: 100%;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric {
+    padding: 17px 12px;
+    gap: 9px;
+  }
+  .metric strong {
+    font-size: 23px;
+  }
+  .metric-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .panel {
+    padding: 17px;
+  }
+  .table-panel {
+    padding: 5px;
+  }
+  .toolbar {
+    gap: 8px;
+  }
+  .toolbar input {
+    max-width: 100%;
+    flex: 1;
+  }
+  .toolbar select {
+    flex: 1;
+    min-width: 110px;
+    max-width: 100%;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid .full {
+    grid-column: auto;
+  }
+  .modal-backdrop {
+    padding: 12px;
+  }
+  .modal-body {
+    padding: 18px;
+  }
+  .bar-row {
+    grid-template-columns: 100px 1fr 50px;
+    gap: 10px;
+  }
+  .practice-layout {
+    grid-template-columns: 1fr;
+  }
+  .practice-aside {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .practice-aside details {
+    margin-bottom: 10px;
+  }
+  .guidance {
+    margin-bottom: 10px;
+  }
+  .practice-header a {
+    font-size: 12px;
+    padding: 10px 2px;
+  }
+  .chat-panel {
+    min-height: 500px;
+  }
+  .chat-messages {
+    max-height: 55vh;
+  }
+  .row-editor {
+    grid-template-columns: 1fr auto;
+  }
+  .row-editor textarea {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .row-editor button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .report-hero {
+    padding: 23px;
+    gap: 20px;
+  }
+  .report-score {
+    font-size: 36px;
+  }
+  .report-hero h1 {
+    font-size: 19px;
+  }
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    flex: 1;
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar .brand {
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+  .topbar-right {
+    min-width: 0;
+    gap: 5px;
+  }
+  .topbar .avatar {
+    width: 25px;
+    height: 25px;
+  }
+  .topbar-right .user {
+    flex-shrink: 0;
+  }
+  .topbar .logout-button {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .topbar .logout-button svg {
+    display: none;
+  }
+  .teacher-shell .topbar {
+    height: 100px;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 6px;
+  }
+  .teacher-shell .topbar-right {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+  .teacher-shell .semester-chip {
+    margin-right: auto;
+    max-width: calc(100% - 86px);
+    padding: 5px 9px;
+    gap: 5px;
+    font-size: 11px;
+    line-height: 18px;
+  }
+  .teacher-shell .sidebar {
+    top: 100px;
+  }
+  .teacher-shell .nav-backdrop {
+    top: 100px;
+  }
+  .teacher-shell .workspace {
+    padding-top: 120px;
+  }
+  .dashboard-metrics .metric {
+    padding: 17px 12px;
+    gap: 9px;
+  }
+  .dashboard-metrics .metric-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
