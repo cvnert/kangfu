@@ -1,9 +1,11 @@
 import copy
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
+from fastapi import HTTPException
 from pydantic import ValidationError
-from app.journey import create, transition, public, patient_case, Template
+from app.journey import create, transition, public, patient_case, Template, Generate, generate
 from app.journey_prompt import model_case, grounded_result
 from app.llm import ModelError
 
@@ -151,6 +153,23 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual(seen[2]['correction']['unsupported_claims'],['incorrect fact'])
         answers=iter([{'reply':'bad'},{'supported':False,'unsupported_claims':['bad']},{'reply':'bad'},{'supported':False,'unsupported_claims':['bad']}])
         with self.assertRaises(ModelError): grounded_result(complete,'system',{'case':{},'conversation':[]})
+
+    def test_generated_draft_repairs_future_facts_before_teacher_preview(self):
+        leaking = copy.deepcopy(self.template)
+        leaking['facts'].append('复评第8天将能短暂扶住杯子')
+        with patch('app.journey.complete_json', side_effect=[leaking, {'valid': False, 'issues': ['facts混入未来表现']}, self.template, {'valid': True}]) as model:
+            value = generate(Generate(case={'patient': self.template['patient']}))['data']
+        self.assertEqual(value, self.template)
+        correction = json.loads(model.call_args_list[2].args[1])['correction']
+        self.assertIn('facts混入未来表现', correction['issues'])
+        state = create(value, 'generated-v1')
+        self.assertNotIn('短暂扶住空杯', json.dumps(patient_case(state), ensure_ascii=False))
+
+    def test_generated_draft_repeated_isolation_failure_is_not_returned(self):
+        with patch('app.journey.complete_json', side_effect=[self.template, {'valid': False, 'issues': ['unsafe fixed facts']}] * 2):
+            with self.assertRaises(HTTPException) as failure:
+                generate(Generate(case={}))
+        self.assertEqual(failure.exception.status_code, 503)
 
 
 if __name__=='__main__': unittest.main()

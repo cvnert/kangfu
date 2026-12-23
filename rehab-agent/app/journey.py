@@ -245,9 +245,30 @@ class Generate(Strict):
 def generate(body: Generate):
     try:
         with model_budget():
-            prompt = '生成供教师审核的虚构康复连续实训草稿。只输出符合schema的JSON。已提供病史不能改写或编造。固定背景facts不写各阶段变化，任务分别写初评与复评的独立及协助表现，同条件对照。未提供的阶段变化仅作教学假设，在background明确说明待教师审核。患者用生活语言，不生成未依据的定量疗效或保证治愈。opening为患者第一句担忧。任务id用小写英文。'
-            value = complete_json(prompt, json.dumps({'schema': Template.model_json_schema(), 'case': body.case, 'source': body.source_text}, ensure_ascii=False), initial_tokens=4000)
-            return {'data': Template.model_validate(value).model_dump()}
+            prompt = (
+                '生成供教师审核的虚构康复连续实训草稿。只输出符合schema的JSON。已提供病史不能改写或编造。'
+                'background和facts只写患者从初次接诊起知道的固定病史、家庭支持和本人目标，不写各阶段的活动表现、复评日期、未来变化、审核提示或生成指令。'
+                'opening为初次接诊患者的第一句担忧，不能预知未来。初评和复评能力分别只写在tasks.initial和tasks.reassessment中，复评日期只写reassessment_day。'
+                '任务分别写独立及协助表现，明确是谁、哪只手做什么，保持同条件对照。未提供的未来变化作为待教师审核的教学假设，界面会单独提示，不混入患者固定事实。'
+                '不编造未提供的病史、用药、量表或保证治愈。患者用生活语言，任务id用小写英文。'
+            )
+            verifier = (
+                '检查教学草稿的阶段信息隔离。background、facts、opening从问诊开始就会提供给患者模型。'
+                '检查这三个字段是否泄露复评日期、后续阶段活动表现或恢复结果，或混入审核提示和模型指令。'
+                '既有病史、初次接诊时的困扰、本人希望和一般治疗目标允许。tasks.reassessment和reassessment_day专门保存未来脚本，不因它们存在而判错。'
+                '只输出JSON {"valid":true,"issues":[]}。发现错误时valid=false，issues最多3条，每条指出具体字段和待修改内容，不输出推理。'
+            )
+            payload = {'schema': Template.model_json_schema(), 'case': body.case, 'source': body.source_text}
+            for _ in range(2):
+                value = Template.model_validate(complete_json(prompt, json.dumps(payload, ensure_ascii=False), initial_tokens=4000)).model_dump()
+                check = complete_json(verifier, json.dumps(value, ensure_ascii=False), initial_tokens=2200)
+                if check.get('valid') is True:
+                    return {'data': value}
+                issues = check.get('issues')
+                if not isinstance(issues, list) or not all(isinstance(x, str) for x in issues):
+                    break
+                payload['correction'] = {'draft': value, 'issues': issues[:3]}
+            raise ValueError('阶段资料未通过隔离核对')
     except (ValueError, RuntimeError):
         raise HTTPException(503, '连续实训草稿生成未完成，请重试并核对资料')
 
