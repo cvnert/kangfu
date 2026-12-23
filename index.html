@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>橘子病房 · 问诊实习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#c6e5d7 radial-gradient(#78ad9b51 1px,transparent 1.5px) 0 0/14px 14px;color:#443322;font:600 16px "PingFang SC","Microsoft YaHei",sans-serif;--ink:#453422;--paper:#fff8e3;--orange:#f78636}
+main{max-width:1210px;margin:auto;padding:2vh 24px}button{cursor:pointer;font:inherit;color:inherit;background:var(--paper);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px var(--ink);transition:.14s}button:enabled:hover{transform:translateY(-2px);filter:brightness(1.03)}button:enabled:active{transform:translateY(2px);box-shadow:none}button:disabled{cursor:default}header,.row,h1,.top,.stats,.tools,.slot,footer{display:flex;align-items:center;gap:12px}header,.top,footer{justify-content:space-between}h1,h2,p{margin:0}h1{font:1000 34px "STKaiti","Kaiti SC",serif;letter-spacing:2px;gap:4px;text-shadow:1px 2px #fff9de}svg{height:48px;width:48px;flex:none;vertical-align:middle}header button{padding:8px 14px;font-size:15px}header svg:not(h1 svg){width:20px;height:20px;margin-right:6px}
+.board{display:grid;grid-template-columns:1.43fr 1fr;gap:22px;margin:18px 0}.panel,dialog{background:var(--paper);border:3px solid var(--ink);border-radius:25px;box-shadow:0 6px var(--ink);overflow:hidden}
+.left{display:flex;flex-direction:column}.scene{position:relative;flex:auto;min-height:350px;background:center top/cover url(ward.png);border-bottom:3px solid var(--ink)}
+.tag{position:absolute;top:18px;left:0;padding:7px 16px 7px 12px;background:#ffe289;border:2px solid;border-left:0;border-radius:0 24px 24px 0;font-size:14px}
+.speech{position:absolute;left:4%;right:4%;bottom:5%;padding:23px 20px 16px;background:#fffdf0fa;border:2.5px solid;border-radius:18px;box-shadow:0 4px #493828;font-size:18px;line-height:1.6}.name{position:absolute;left:18px;top:-20px;font-size:16px;background:#ffb556;padding:3px 16px;border:2px solid;border-radius:12px;transform:rotate(-3deg)}
+.stats{padding:19px 22px 23px;gap:20px}.stat{flex:1}.stat svg{width:26px;height:26px}.stat .row{gap:5px}.stat b{margin-left:auto;font:900 20px Arial}.bar{height:14px;border:2px solid;border-radius:20px;background:#ebdfc4;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);box-shadow:inset 0 3px #fff5;transition:width .4s}
+.right{padding:20px 22px 22px;background:repeating-linear-gradient(0deg,#ebcfa527 0 1px,transparent 1px 28px),var(--paper)}h2{font-size:23px;font-weight:900}.date{font-weight:900;color:#a7441e;background:#ffe4ad;padding:5px 13px;border-radius:20px}.sub,small,footer{font-size:14px;color:#795e45}.sub{margin:8px 0 14px}
+.grid,.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card{padding:9px 0;background:var(--bg);position:relative}.card svg{display:block;margin:0 auto 3px;height:clamp(42px,6.3vh,62px);width:auto}.card small{display:block;font-size:12px;margin-top:3px;color:#634838}.card.selected{box-shadow:inset 0 0 0 3px #fff,0 3px var(--ink);border-color:#226457}.selected:after{content:'✓';position:absolute;right:4px;top:4px;border-radius:50%;width:21px;background:#257666;color:white}
+.line{margin:19px 0 10px;border-top:2px dashed #d1b992;padding-top:13px}.line button{border:0;background:none;box-shadow:none;text-decoration:underline;font-size:13px}.slot{flex-direction:column;gap:3px;padding:7px 0;border:2px dashed #c7ad85;border-radius:12px;background:#f9ecd1;box-shadow:none;font-size:15px}.slot:enabled{background:#d2ecdc;border:2px solid}.slot:disabled{color:#987c59}.slot small{font-size:12px}
+.cta{width:100%;background:#ff983c;box-shadow:inset 0 4px #ffbf67,0 4px var(--ink);padding:11px;font-size:19px;font-weight:900;margin-top:16px}.cta:disabled{background:#ffcb77;box-shadow:inset 0 4px #ffdf9b,0 4px var(--ink)}footer{padding:5px;color:#406554;font-size:13px}dialog{padding:25px;width:min(480px,94vw);color:inherit;max-height:90dvh;overflow:auto}dialog::backdrop{background:#21281fc2}dialog p{margin:14px 0;font-weight:500;line-height:1.75}dialog button{width:100%;padding:12px;margin:6px 0;background:#ffedbf}dialog h2{margin-top:7px}dialog img{width:100%;border-radius:12px}dialog .stats{padding:12px 0;gap:9px;font-size:13px}.entry{border-bottom:2px dashed #dcc4a4;padding:10px 0;line-height:1.7}.bonus{color:#246954;font-size:14px}.pill{background:#ffdf94;padding:4px 10px;border-radius:8px;display:inline-block;font-size:13px}
+@media(max-width:950px){.board{grid-template-columns:1.1fr 1fr;gap:12px}main{padding:14px}.right{padding:15px}.stats{gap:8px;padding:15px 10px}.scene{background-position:56% top}.speech{font-size:16px}}
+@media(max-width:780px){main{max-width:570px;padding:10px}.board{grid-template-columns:1fr;margin:12px 0;gap:18px}.scene{min-height:clamp(285px,74vw,390px)}.speech{padding:17px 12px 9px;font-size:15px;bottom:4%}.name{font-size:14px;padding:1px 10px;top:-15px}.tag{font-size:12px;top:10px}.tools{gap:6px}header button{font-size:13px;padding:7px 9px}header svg:not(h1 svg){display:none}h1{font-size:24px}h1 svg{width:36px;height:36px}.stat .row{font-size:13px}.stat b{font-size:16px}.stat svg{width:21px;height:21px}.stats{padding:11px}.card{font-size:14px}.grid,.slots{gap:7px}.right{padding:14px 12px 18px}.card small,footer{font-size:11px}.card svg{height:40px}footer{flex-wrap:wrap}.sub{font-size:13px}}
+@media(max-width:430px){.card small{font-size:10px;letter-spacing:-.4px}}
+
+.board{grid-template-columns:1.24fr 1fr}.scene{min-height:unset;aspect-ratio:1.5;flex:none;background-size:100% 100%}.scene.concern,.scene.angry{background-image:url(faces.png);background-size:100% 200.8%}.scene.angry{background-position:center bottom}.speech{position:relative;bottom:auto;left:auto;right:auto;margin:25px 18px 15px;padding:21px 16px 13px;font-size:16px;overflow-wrap:anywhere;min-height:88px}.stats{padding:8px 18px 18px;gap:12px}.stat{font-size:14px}.stat b{font-size:14px}.right{display:flex;flex-direction:column;padding:18px;min-width:0}.chat{height:310px;flex:auto;overflow:auto;padding:0 5px 12px;scrollbar-width:thin;overflow-wrap:anywhere}.bubble{padding:10px 12px;line-height:1.55;font-size:15px;font-weight:500;background:white;border:1.5px solid #c9ae84;border-radius:2px 14px 14px 14px;width:fit-content;max-width:90%;margin-top:5px;white-space:pre-wrap}.me{margin-left:auto;background:#cef0da;border-radius:14px 2px 14px 14px;border-color:#6a9986}.who{font-size:12px;color:#826544;margin-top:9px}.mine{text-align:right}.msg{border-top:2px dashed #ceb58b;padding-top:10px}textarea{width:100%;padding:12px;border:2px solid;border-radius:14px;font:500 16px/1.5 inherit;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;background:#fffdf5;color:inherit}.msg button{padding:9px 14px;font-size:15px}.msg .cta{margin:0;width:auto;padding:9px 26px}button:disabled{opacity:.6}.msg .top{margin-top:8px}.msg .row{gap:7px}.mini{border:0;background:none;box-shadow:none;font-size:13px;padding:4px;color:#236857;text-decoration:underline}.sub{line-height:1.6}.entry{font-weight:500;font-size:15px;overflow-wrap:anywhere}.pill{margin:2px}.date{font-size:14px}.bonus{line-height:1.6}.left{min-width:0}.feedback{margin:10px 0;background:#fbe7b6;border-radius:10px;font:500 14px/1.6 sans-serif;padding:10px}.tools button{padding:8px 10px}dialog{width:min(600px,95vw);overflow-wrap:anywhere}.meter{letter-spacing:2px;color:#26806b}.ghost{color:#dbcaa8}#note:empty{display:none}#note{margin:6px 0;font-size:13px;color:#a33824}
+@media(max-width:950px){.board{grid-template-columns:1fr 1fr}.msg button{padding:8px}.msg .cta{padding:8px 14px}.stats{padding:10px;gap:6px}.stat{font-size:13px}.stat b{font-size:13px}}
+@media(max-width:780px){.board{grid-template-columns:1fr}.scene{aspect-ratio:1.85;background-size:cover}.scene.concern,.scene.angry{background-size:100% auto}.scene.angry{background-position:50% 85%}.speech{font-size:14px;margin:18px 9px 8px;padding:15px 10px 8px;min-height:0}.chat{height:230px}.right{padding:12px}.tools button{padding:6px}.stats{padding:4px 10px 10px;gap:8px}.tools{gap:5px}.stat .row{gap:2px}.meter{letter-spacing:0}.stat svg{display:none}.msg button{font-size:13px}h1{font-size:21px}.msg .row{gap:4px}}
+</style>
+<main><header><h1 id="logo"></h1><div class="tools"><button onclick="coach()">带教提示</button><button onclick="report()">复盘</button><button onclick="resetAsk()">重来</button></div></header>
+<div class="board"><section class="panel left"><div class="scene concern" id="face"><div class="tag">康复科 · 06 床</div></div><div class="speech"><span class="name">张叔 · 62 岁</span><span id="quote"></span></div><div class="stats" id="meters"></div></section>
+<section class="panel right"><div class="top"><h2>床旁问诊</h2><span class="date" id="turn"></span></div>
+<p class="sub">张叔脑梗后即将出院。听听他在担心什么，问清生活中哪件事需要帮助，和他商量下一步。</p>
+<div class="chat" id="chat" aria-live="polite"></div>
+<div class="msg"><textarea rows="2" maxlength="500" id="text" placeholder="你会怎么回应张叔？直接打字和他聊聊…" aria-label="对张叔说"></textarea><div id="note"></div><div class="top"><div class="row"><button id="retry" onclick="redo(turns.length-1)">换个说法</button><button onclick="report()">结束问诊</button></div><button id="send" class="cta" onclick="send()">发送 ▶</button></div></div></section></div>
+<footer><span id="mode"></span><span>虚构病例 · 回车发送，Shift + 回车换行</span></footer></main><dialog id="modal"></dialog><script>
+
+const $=id=>document.getElementById(id)
+const art=[
+'<circle cx="31" cy="36" r="23" fill="#ff9527"/><path d="M31 16Q34 0 55 6Q51 21 31 16Z" fill="#77b857"/><path d="M31 18L24 6M19 25l-3 5M24 37v3m16-3v3m-13 4q5 6 10 0"/>',
+'<path fill="#fff" d="M8 12h39q8 0 8 9v17q0 8-9 8H28L14 56l1-10q-10 0-10-9V20q0-8 3-8Z"/><path fill="#fa7260" d="M30 39Q8 25 23 21Q28 20 30 25Q37 15 42 25Q44 31 30 39Z"/>',
+'<g transform="rotate(-28 32 32)"><rect x="9" y="26" width="46" height="12" fill="#fff"/><rect x="4" y="20" width="8" height="24" rx="3" fill="#88acae"/><rect x="12" y="14" width="10" height="36" rx="4" fill="#5aa09a"/><rect x="52" y="20" width="8" height="24" rx="3" fill="#88acae"/><rect x="42" y="14" width="10" height="36" rx="4" fill="#5aa09a"/></g>',
+'<path d="M5 48Q16 34 24 38Q36 44 46 31Q54 21 59 38L58 50Q33 61 5 48Z" fill="#fff"/><path d="M34 6Q16 22 45 26Q21 42 15 22Q14 8 34 6Z" fill="#ffd667"/><path d="M45 9h11L45 20h11"/>',
+'<path fill="#f07453" d="M7 14Q9 4 21 10L28 23L21 29Q25 39 35 42L42 35L56 42Q61 56 50 57Q14 54 7 14Z"/><path d="M36 7Q55 8 57 27M35 16Q47 16 48 28"/>',
+'<rect x="10" y="10" width="44" height="47" rx="6" fill="#cd8f51"/><path fill="#fff" d="M16 16h32v35H16z"/><rect x="23" y="5" width="18" height="13" rx="3" fill="#a6c9d8"/><path d="M23 30l5 5 12-11M23 43h16"/>',
+'<rect x="6" y="26" width="36" height="25" rx="4" fill="#78afa0"/><circle cx="16" cy="17" r="11" fill="#fff"/><circle cx="38" cy="17" r="11" fill="#fff"/><path d="M16 16v2m22-2v2M13 56l5-5m16 0 5 5M42 35l16-8v23l-16-8Z" fill="#f4b854"/>',
+'<path d="M34 5L12 36h17l-3 23 26-34H34Z" fill="#ffcb42"/>',
+'<path fill="#ff8171" d="M32 55Q-7 28 10 14Q22 5 32 20Q42 5 54 14Q71 28 32 55Z"/>',
+'<path d="M32 4l9 18 19 3-14 14 3 20-17-10-17 10 3-20L4 25l19-3Z" fill="#93cfc0"/>']
+const icon=i=>'<svg viewBox="0 0 64 64" fill="none" stroke="#493322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art[i]+'</svg>'
+$('logo').innerHTML=icon(0)+'橘子病房'
+let initial,turns=[],pending=null,busy=false
+const key='wardDialogue3',modal=$('modal')
+const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function pop(html){modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function bubble(t,me=false){return '<div class="who '+(me?'mine':'')+'">'+(me?'我 · 实习治疗师':'张叔')+'</div><div class="bubble '+(me?'me':'')+'">'+esc(t)+'</div>'}
+const current=()=>turns.at(-1)||initial
+const line=r=>esc(r.before)+' → '+esc(r.mood)+'　信任 '+r.trustBefore+' → '+r.trust+'　配合 '+r.cooperationBefore+' → '+r.cooperation
+function render(){
+ const v=current(),r=v.reaction||{mood:'担忧',level:1,trust:3,cooperation:3}
+ $('face').className='scene '+(['抵触','戒备'].includes(r.mood)?'angry':r.level>0?'concern':'')
+ $('quote').textContent=v.reply
+ $('turn').textContent=turns.length+' 轮对话'
+ $('meters').innerHTML='<div class="stat"><div class="row">'+icon(1)+'心情</div><b>'+esc(r.mood)+'</b></div>'+[['信任',r.trust],['配合',r.cooperation]].map(([k,n],i)=>'<div class="stat"><div class="row">'+icon(i+8)+k+'<b>'+n+'/5</b></div><div class="bar"><i style="width:'+n*20+'%;--c:'+(i?'#52b99b':'#ff8277')+'"></i></div></div>').join('')
+ $('chat').innerHTML=bubble(initial.reply)+turns.map((t,i)=>bubble(t.message,true)+bubble(t.reply)+'<button class="mini" onclick="inspect('+i+')">'+esc(t.reaction.before)+' → '+esc(t.reaction.mood)+' · '+(t.old?'查看两次回答':'查看反馈')+'</button>').join('')
+ $('chat').scrollTop=$('chat').scrollHeight
+ $('send').disabled=busy;$('retry').disabled=!turns.length||busy||!!pending
+ $('mode').textContent=initial.mode+' · '+(initial.mode==='模型对话'?'对话发送至已配置的模型服务':'情绪与关系使用原项目逻辑，语义和回复由规则模拟')
+ try{localStorage.setItem(key,JSON.stringify({turns,mode:initial.mode,pending}))}catch{}
+}
+async function send(){
+ const message=$('text').value.trim()
+ if(!initial||busy||!message)return
+ busy=true;$('text').disabled=true;$('note').textContent='张叔正在回答…';render()
+ const history=[{role:'patient',text:initial.reply},...turns.flatMap(t=>[{role:'student',text:t.message},{role:'patient',text:t.reply}])]
+ try{
+ let req=await fetch('/talk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history,memory:current().memory})})
+ if(!req.ok)throw Error()
+ const data=await req.json()
+ turns.push({...data,message,old:pending?{...pending[0],old:null}:null})
+ $('text').value='';$('note').textContent=''
+ if(pending){pending=null;inspect(turns.length-1)}
+ }catch{$('note').textContent='对话服务没有返回结果，内容已保留。请检查本地服务后重试。'}
+ finally{busy=false;$('text').disabled=false;render();if(!modal.open&&innerWidth>780)$('text').focus()}
+}
+function redo(i){
+ if(busy||i<0||pending)return
+ if(i<turns.length-1&&!confirm('回到这一轮之前？重说后，后续对话将从这里重新展开。'))return
+ pending=turns.splice(i);modal.close();$('text').value=pending[0].message
+ $('note').innerHTML='已恢复到第 '+(i+1)+' 轮之前，改写后发送即可对比。<button class="mini" onclick="cancelRedo()">取消</button>'
+ render();$('text').focus();$('text').select()
+}
+function cancelRedo(){turns.push(...pending);pending=null;$('text').value='';$('note').textContent='';render()}
+function detail(t){
+ const r=t.reaction
+ return bubble(t.message,true)+bubble(t.reply)+'<div class="feedback">'+line(r)+'<br>'+esc(r.reason||t.guidance.feedback)+(r.concern?'<br>患者问过「'+esc(r.concern)+'」<br>本轮判断 · '+esc(r.response):'')+'</div>'
+}
+function inspect(i){
+ const t=turns[i]
+ pop('<h2>第 '+(i+1)+' 轮 · '+(t.old?'换个说法':'带教反馈')+'</h2>'+(t.old?'<span class="pill">上一次</span>'+detail(t.old)+'<span class="pill">这一次</span>':'')+detail(t)+'<button onclick="modal.close()">继续问诊</button>'+(!pending?'<button onclick="redo('+i+')">从这句话重练</button>':''))
+}
+function coach(){
+ if(!initial)return
+ const v=current(),p=v.memory.interaction.pending
+ pop('<h2>带教提示</h2><p>'+esc(v.guidance?.feedback||'先接住患者的担忧。听听他最怕哪件事需要家人帮忙，别急着承诺恢复效果。')+'</p>'+(p?'<div class="feedback">他在等你回答<br>'+esc(p)+'</div>':'')+'<p>可以围绕一个具体动作展开，问清哪里卡住、现在谁帮忙、他自己最想改变什么。一次只问一件事。</p><small>心情变化不等于得分。问到难处时，患者也可能暂时低落。</small><button onclick="modal.close()">继续听他讲</button>')
+}
+function report(){
+ let topics=new Set(turns.flatMap(t=>t.topics)),qs=turns.filter(t=>t.reaction.concern),resolved=qs.filter(t=>t.reaction.response==='回应')
+ let area=['起病经过','手部功能','生活自理','家庭支持','安全经历','本人目标']
+ pop('<h2>问诊复盘 · '+turns.length+' 轮</h2><p>提问线索</p>'+area.map(x=>'<span class="pill" style="background:'+(topics.has(x)?'#bce6cc':'#eee3cc')+'">'+(topics.has(x)?'✓ ':'○ ')+x+'</span>').join('')+'<p>患者反问得到明确回应的轮次：'+(resolved.map(t=>turns.indexOf(t)+1).join('、')||'暂无')+'</p><small>线索由关键词估计，只供回看。请核对原话，不能作为考核分数。</small>'+turns.map((t,i)=>'<div class="entry">第 '+(i+1)+' 轮　'+line(t.reaction)+'<br>“'+esc(t.message)+'”<br><span class="bonus">'+esc(t.reaction.reason)+'</span><br><button class="mini" onclick="inspect('+i+')">查看原话与重练</button></div>').join('')+'<button onclick="modal.close()">返回对话</button><button onclick="resetAsk()">重新接诊</button>')
+}
+function resetAsk(){if(!busy)pop('<h2>重新接诊张叔？</h2><p>将清空这一局的对话和复盘记录。</p><button onclick="turns=[];pending=null;modal.close();$(\'text\').value=\'\';$(\'note\').textContent=\'\';render()">重新开始</button><button onclick="modal.close()">取消</button>')}
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}}
+fetch('/start').then(r=>r.json()).then(x=>{
+ initial=x
+ try{let data=JSON.parse(localStorage.getItem(key));if(data?.mode===x.mode){turns=data.turns;pending=data.pending;if(pending)cancelRedo()}}catch{}
+ render()
+}).catch(()=>$('note').textContent='请双击“开始对话.command”启动。')
+</script></html>
