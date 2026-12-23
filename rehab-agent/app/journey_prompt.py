@@ -50,7 +50,7 @@ def grounded_result(complete, system, payload):
         result = complete(system, json.dumps(current, ensure_ascii=False))
         if not isinstance(result.get('reply'), str):
             raise ModelError('模型回复格式异常，记录已保留，请重试')
-        check = complete(verifier, json.dumps({'case': payload['case'], 'conversation': payload['conversation'], 'reply': result['reply']}, ensure_ascii=False), initial_tokens=700)
+        check = complete(verifier, json.dumps({'case': payload['case'], 'conversation': payload['conversation'], 'message': payload.get('message', ''), 'reply': result['reply']}, ensure_ascii=False), initial_tokens=700)
         if check.get('supported') is True:
             return result
         issues = check.get('unsupported_claims')

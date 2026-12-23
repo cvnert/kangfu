@@ -186,7 +186,14 @@ func (s *Server) updateAssignment(w http.ResponseWriter, r *http.Request, user m
 	}
 	ok(w, map[string]any{"id": id(r), "updated": true})
 }
-func (s *Server) closeAssignment(w http.ResponseWriter, r *http.Request, _ map[string]any) {
+func (s *Server) closeAssignment(w http.ResponseWriter, r *http.Request, user map[string]any) {
+	var journey bool
+	var owner string
+	if s.store.DB.QueryRow(ctx(r), "SELECT journey_version_id IS NOT NULL,created_by FROM assignments WHERE id=$1", id(r)).Scan(&journey, &owner) == nil && journey && owner != fmt.Sprint(user["sub"]) && !auth.Role(user, "admin") {
+		fail(w, 403, "forbidden", "只能结束自己下发的连续实训作业")
+		return
+	}
+
 	if _, err := s.store.DB.Exec(ctx(r), "UPDATE assignments SET status='closed' WHERE id=$1", id(r)); err != nil {
 		fail(w, 422, "database_error", err.Error())
 		return

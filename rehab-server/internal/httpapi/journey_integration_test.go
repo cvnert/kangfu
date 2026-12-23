@@ -234,6 +234,8 @@ func TestJourneyIntegration(t *testing.T) {
 	}
 	var sid string
 	_ = db.DB.QueryRow(c, `SELECT id FROM submissions WHERE journey_instance_id=$1 AND module='inquiry'`, iid).Scan(&sid)
+	request("other", "POST", "/v1/teacher/submissions/"+sid+"/adjust", map[string]any{"score": 50, "reason": "unauthorized"}, 403)
+	request("teacher", "POST", "/v1/teacher/submissions/"+sid+"/adjust", map[string]any{"score": 101, "reason": "out of range"}, 422)
 	request("teacher", "POST", "/v1/teacher/submissions/"+sid+"/adjust", map[string]any{"score": 76, "reason": "review changed"}, 200)
 	state = data(request("one", "GET", endpoint, nil, 200))
 	caps := state["capabilities"].([]any)

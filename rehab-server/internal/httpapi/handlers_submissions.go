@@ -500,12 +500,29 @@ func (s *Server) submission(w http.ResponseWriter, r *http.Request, _ map[string
 }
 
 func (s *Server) adjustSubmission(w http.ResponseWriter, r *http.Request, user map[string]any) {
+	var journey *string
+	if s.store.DB.QueryRow(ctx(r), "SELECT journey_instance_id FROM submissions WHERE id=$1", id(r)).Scan(&journey) == nil && journey != nil {
+		if _, _, allowed := s.journeyOwner(r, *journey, user); !allowed {
+			fail(w, 403, "forbidden", "无权调整此连续实训成绩")
+			return
+		}
+		var archived int
+		if s.store.DB.QueryRow(ctx(r), "SELECT se.is_archived FROM journey_instances i JOIN assignments a ON a.id=i.assignment_id JOIN semesters se ON se.id=a.semester_id WHERE i.id=$1", *journey).Scan(&archived) != nil || archived != 0 {
+			fail(w, 409, "archived", "归档实训成绩不可修改")
+			return
+		}
+	}
+
 	var input struct {
 		Score  *float64 `json:"score"`
 		Reason string   `json:"reason"`
 	}
 	if body(r, &input) != nil {
 		fail(w, 422, "validation_error", "请求体格式错误")
+		return
+	}
+	if input.Score != nil && (math.IsNaN(*input.Score) || math.IsInf(*input.Score, 0) || *input.Score < 0 || *input.Score > 100) {
+		fail(w, 422, "validation_error", "分数必须在0到100之间")
 		return
 	}
 	if input.Score != nil && strings.TrimSpace(input.Reason) == "" {

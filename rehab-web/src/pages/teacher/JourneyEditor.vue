@@ -52,7 +52,7 @@ async function load() {
       `/v1/teacher/cases/${caseID}/journey`,
     );
     form.value = draft.value.template
-      ? structuredClone(draft.value.template)
+      ? JSON.parse(JSON.stringify(draft.value.template))
       : fresh();
   } catch (e) {
     error.value = errorText(e);
