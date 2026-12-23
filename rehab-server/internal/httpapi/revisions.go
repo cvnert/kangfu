@@ -80,9 +80,14 @@ func (s *Server) requestRevision(w http.ResponseWriter, r *http.Request, user ma
 	defer tx.Rollback(ctx(r))
 	var student, caseID, module, status string
 	var minutes int
-	err = tx.QueryRow(ctx(r), `SELECT s.student_id,s.case_id,s.module,c.status,COALESCE(a.exam_minutes,0) FROM submissions s JOIN cases c ON c.id=s.case_id LEFT JOIN assignments a ON a.id=s.assignment_id WHERE s.id=$1 FOR UPDATE OF s`, id(r)).Scan(&student, &caseID, &module, &status, &minutes)
+	var journey *string
+	err = tx.QueryRow(ctx(r), `SELECT s.student_id,s.case_id,s.module,c.status,COALESCE(a.exam_minutes,0),s.journey_instance_id FROM submissions s JOIN cases c ON c.id=s.case_id LEFT JOIN assignments a ON a.id=s.assignment_id WHERE s.id=$1 FOR UPDATE OF s`, id(r)).Scan(&student, &caseID, &module, &status, &minutes, &journey)
 	if err != nil {
 		fail(w, 404, "not_found", "提交记录不存在")
+		return
+	}
+	if journey != nil {
+		fail(w, 422, "journey_immutable", "连续实训保留阶段证据，可重新下发训练用于再次练习")
 		return
 	}
 	if minutes > 0 {

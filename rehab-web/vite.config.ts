@@ -7,8 +7,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/v1": "http://127.0.0.1:8100",
-      "/health": "http://127.0.0.1:8100",
+      "/v1": process.env.REHAB_API_PROXY || "http://127.0.0.1:8100",
+      "/health": process.env.REHAB_API_PROXY || "http://127.0.0.1:8100",
     },
   },
   build: { target: "es2022", sourcemap: false },

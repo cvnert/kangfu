@@ -78,6 +78,8 @@ export interface Assignment {
   case_title?: string;
   exam_minutes?: number;
   exam_started?: boolean;
+  journey_version_id?: string | null;
+  journey_stage?: string;
 }
 export interface Dimension {
   id?: string;
@@ -151,6 +153,8 @@ export interface CommentEntry {
   text: string;
 }
 export interface Payload {
+  journey_id?: string;
+  journey?: import("./journey").JourneyView;
   comments?: CommentEntry[];
   revision_of?: string;
   coachUses?: number;

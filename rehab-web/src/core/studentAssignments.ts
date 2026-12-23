@@ -1,3 +1,4 @@
+import { journeyProgress } from "./journey";
 import { modules, type Assignment, type Case, type Submission } from "./types";
 
 /** The API supplies only the current student's assigned tasks and submissions. */
@@ -34,10 +35,13 @@ export function studentAssignmentRows(
         assignment.case_title ||
         byCase.get(assignment.case_id)?.title ||
         "病例信息暂不可用",
-      canOpen: byCase.has(assignment.case_id),
+      canOpen:
+        byCase.has(assignment.case_id) || !!assignment.journey_version_id,
       state,
-      completed: stages.filter((stage) => done?.has(stage.id)).length,
-      totalModules: stages.length,
+      completed: assignment.journey_version_id
+        ? journeyProgress(assignment.journey_stage)
+        : stages.filter((stage) => done?.has(stage.id)).length,
+      totalModules: assignment.journey_version_id ? 3 : stages.length,
       nextModule: stages.find((stage) => !done?.has(stage.id))?.id || "inquiry",
     };
   });

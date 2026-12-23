@@ -119,6 +119,9 @@ async function refresh() {
           <tr v-for="a in visible" :key="a.id">
             <td data-label="作业名称" class="assignment-name">
               <strong>{{ a.title }}</strong>
+              <small v-if="a.journey_version_id" class="muted"
+                >全周期实训 · 问诊、初评、复评</small
+              >
               <small v-if="a.exam_minutes" class="muted"
                 >问诊考站 · {{ a.exam_minutes }} 分钟</small
               >
@@ -166,7 +169,9 @@ async function refresh() {
                     a.state === 'ongoing' && a.completed < a.totalModules,
                 }"
                 :to="{
-                  path: `/student/practice/${a.case_id}/${a.state === 'ongoing' ? a.nextModule : 'inquiry'}`,
+                  path: a.journey_version_id
+                    ? `/student/journeys/${a.id}`
+                    : `/student/practice/${a.case_id}/${a.state === 'ongoing' ? a.nextModule : 'inquiry'}`,
                   query: { assignment: a.id },
                 }"
               >

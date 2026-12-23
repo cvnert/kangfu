@@ -37,6 +37,18 @@ func New(cfg config.Config, db *store.Store) *Server {
 
 func (s *Server) Handler() http.Handler { return s.cors(s.mux) }
 func (s *Server) routes() {
+	s.mux.HandleFunc("GET /v1/teacher/journey-example", s.require("teacher", "admin", s.journeyExample))
+	s.mux.HandleFunc("GET /v1/teacher/cases/{id}/journey", s.require("teacher", "admin", s.journeyTemplate))
+	s.mux.HandleFunc("PUT /v1/teacher/cases/{id}/journey", s.require("teacher", "admin", s.journeyTemplate))
+	s.mux.HandleFunc("POST /v1/teacher/cases/{id}/journey/publish", s.require("teacher", "admin", s.publishJourney))
+	s.mux.HandleFunc("POST /v1/teacher/cases/{id}/journey/generate", s.require("teacher", "admin", s.generateJourney))
+	s.mux.HandleFunc("GET /v1/teacher/assignments/{id}/journeys", s.require("teacher", "admin", s.assignmentJourneys))
+	s.mux.HandleFunc("GET /v1/teacher/journeys/{id}", s.require("teacher", "admin", s.getJourney))
+	s.mux.HandleFunc("POST /v1/teacher/journeys/{id}/review", s.require("teacher", "admin", s.reviewJourney))
+	s.mux.HandleFunc("POST /v1/student/journeys", s.require("student", s.startJourney))
+	s.mux.HandleFunc("GET /v1/student/journeys/{id}", s.require("student", s.getJourney))
+	s.mux.HandleFunc("POST /v1/student/journeys/{id}/commands", s.require("student", s.commandJourney))
+
 	s.mux.HandleFunc("GET /health", s.health)
 	s.mux.HandleFunc("GET /v1/notifications", s.require("student", "teacher", "admin", s.notifications))
 	s.mux.HandleFunc("POST /v1/notifications/{id}/read", s.require("student", "teacher", "admin", s.readNotification))

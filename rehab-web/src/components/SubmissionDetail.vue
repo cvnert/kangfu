@@ -55,7 +55,7 @@ async function adjust(reset = false) {
       throw new Error("请填写调分理由");
     await api(`/v1/teacher/submissions/${props.record.id}/adjust`, "POST", {
       score: value,
-      reason: reset ? "恢复 AI 初评" : reason.value,
+      reason: reset ? (props.record.payload.journey_id ? "撤销教师评分" : "恢复 AI 初评") : reason.value,
     });
     emit("saved");
   } catch (e) {
@@ -82,6 +82,19 @@ async function coverage() {
 }
 </script>
 <template>
+  <template v-if="record.payload.journey_id"
+    ><p class="notice">
+      此项成绩来自全周期实训的教师复核。点击下方链接可回溯对话、观察和方案。
+    </p>
+    <RouterLink
+      :to="
+        teacher
+          ? `/teacher/journeys/${record.payload.journey_id}`
+          : `/student/journeys/${record.assignment_id}`
+      "
+      >查看当前训练记录与复核结果</RouterLink
+    ></template
+  >
   <div class="report-hero">
     <div class="report-score">
       {{ score(finalScore(record)) }}<small>/100</small>
@@ -272,7 +285,7 @@ async function coverage() {
     </ul>
   </section>
   <RevisionPanel
-    v-if="revisionTools !== false && (teacher || studentView)"
+    v-if="revisionTools !== false && !record.payload.journey_id && (teacher || studentView)"
     :key="record.id"
     :record="record"
     :teacher="teacher"
@@ -281,7 +294,7 @@ async function coverage() {
     <h3 class="section-title">教师评语与调分</h3>
     <form class="form-stack section-gap" @submit.prevent="adjust(false)">
       <label
-        >调整后的分数（留空使用 AI 分）<input
+        >{{record.payload.journey_id ? "调整后的分数（留空撤销评分）" : "调整后的分数（留空使用 AI 分）"}}<input
           v-model="adjusted"
           type="number"
           min="0"
@@ -302,7 +315,7 @@ async function coverage() {
           :disabled="busy"
           @click="adjust(true)"
         >
-          恢复 AI 初评分
+          {{record.payload.journey_id ? "撤销教师评分" : "恢复 AI 初评分"}}
         </button>
       </div>
     </form>

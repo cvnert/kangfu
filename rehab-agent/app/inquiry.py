@@ -59,8 +59,15 @@ def respond(case: dict, history: list[dict], message: str, memory: dict | None =
         '"next_questions":["下一步可直接问的问题"],"missing_case_data":["资料中缺少的内容"]}}。'
         "本轮务必简洁：reply通常不超过120字，feedback不超过100字，每个建议问题不超过50字，缺失资料每项不超过40字。"
     )
-    result = complete_json(system, json.dumps({"case": case, "conversation": context, "emotion": emotion,
-                                                "interaction": interaction, "message": message, "speaker": speaker}, ensure_ascii=False))
+    payload = {"case": case, "conversation": context, "emotion": emotion,
+               "interaction": interaction, "message": message, "speaker": speaker}
+    if case.get('content', {}).get('journey') is True:
+        from .journey_prompt import PROMPT, model_case, grounded_result
+        payload['case'] = model_case(case)
+        result = grounded_result(complete_json, PROMPT + INSTRUCTIONS + INTERACTION_RULES, payload)
+    else:
+        result = complete_json(system, json.dumps(payload, ensure_ascii=False))
+
     try:
         validated = InquiryResponse.model_validate(result)
     except ValidationError:

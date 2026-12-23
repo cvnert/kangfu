@@ -80,6 +80,15 @@ func (s *Server) createSubmission(w http.ResponseWriter, r *http.Request, user m
 	delete(input.Payload, "coachUses")
 	delete(input.Payload, "origin")
 	delete(input.Payload, "originTurn")
+	if input.AssignmentID != nil {
+		var journey bool
+		if s.store.DB.QueryRow(ctx(r), "SELECT journey_version_id IS NOT NULL FROM assignments WHERE id=$1", *input.AssignmentID).Scan(&journey) == nil && journey {
+			fail(w, 422, "journey_required", "请从连续实训入口完成该作业，由教师复核证据后记录成绩")
+			return
+		}
+	}
+	delete(input.Payload, "journey_id")
+	delete(input.Payload, "journey")
 	studentID := auth.StudentID(user)
 	var revision revisionInfo
 	if input.RevisionID != "" {

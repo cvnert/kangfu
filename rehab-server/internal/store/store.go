@@ -19,6 +19,9 @@ var examStationsSchema string
 //go:embed 007_teaching_workflow.sql
 var teachingWorkflowSchema string
 
+//go:embed 008_rehab_journey.sql
+var journeySchema string
+
 func Open(ctx context.Context, url string) (*Store, error) {
 	pool, err := pgxpool.New(ctx, url)
 	if err != nil {
@@ -80,7 +83,7 @@ func (s *Store) Init(ctx context.Context) error {
 		return err
 	}
 	defer tx.Rollback(ctx)
-	for _, statement := range splitSQL(examStationsSchema + teachingWorkflowSchema) {
+	for _, statement := range splitSQL(examStationsSchema + teachingWorkflowSchema + journeySchema) {
 		if _, err := tx.Exec(ctx, statement); err != nil {
 			return fmt.Errorf("initialize exam stations: %w", err)
 		}

@@ -60,7 +60,7 @@ func (s *Server) studentAssignments(w http.ResponseWriter, r *http.Request, user
 		fail(w, 422, "student_not_found", "学生档案不存在")
 		return
 	}
-	rows, err := s.store.DB.Query(ctx(r), `SELECT a.id,a.title,a.case_id,c.title,a.deadline,a.status,a.exam_minutes,EXISTS(SELECT 1 FROM inquiry_sessions WHERE exam_assignment_id=a.id AND student_id=$2) FROM assignments a JOIN assignment_classes ac ON ac.assignment_id=a.id JOIN cases c ON c.id=a.case_id WHERE ac.class_id=$1 AND ($3 OR a.exam_minutes=0) ORDER BY a.created_at DESC`, classID, studentID, r.URL.Query().Get("include_exams") == "1")
+	rows, err := s.store.DB.Query(ctx(r), `SELECT a.id,a.title,a.case_id,c.title,a.deadline,a.status,a.exam_minutes,EXISTS(SELECT 1 FROM inquiry_sessions WHERE exam_assignment_id=a.id AND student_id=$2),a.journey_version_id,COALESCE((SELECT stage FROM journey_instances WHERE assignment_id=a.id AND student_id=$2),'not_started') FROM assignments a JOIN assignment_classes ac ON ac.assignment_id=a.id JOIN cases c ON c.id=a.case_id WHERE ac.class_id=$1 AND ($3 OR a.exam_minutes=0) ORDER BY a.created_at DESC`, classID, studentID, r.URL.Query().Get("include_exams") == "1")
 	if err != nil {
 		fail(w, 500, "database_error", err.Error())
 		return
@@ -69,14 +69,15 @@ func (s *Server) studentAssignments(w http.ResponseWriter, r *http.Request, user
 	result := []any{}
 	for rows.Next() {
 		var id, title, caseID, caseTitle, status string
-		var deadline *string
+		var deadline, journeyVersion *string
+		var journeyStage string
 		var examMinutes int
 		var examStarted bool
-		if err := rows.Scan(&id, &title, &caseID, &caseTitle, &deadline, &status, &examMinutes, &examStarted); err != nil {
+		if err := rows.Scan(&id, &title, &caseID, &caseTitle, &deadline, &status, &examMinutes, &examStarted, &journeyVersion, &journeyStage); err != nil {
 			fail(w, 500, "database_error", "读取作业失败")
 			return
 		}
-		result = append(result, map[string]any{"id": id, "title": title, "case_id": caseID, "case_title": caseTitle, "deadline": deadline, "status": status, "exam_minutes": examMinutes, "exam_started": examStarted})
+		result = append(result, map[string]any{"id": id, "title": title, "case_id": caseID, "case_title": caseTitle, "deadline": deadline, "status": status, "exam_minutes": examMinutes, "exam_started": examStarted, "journey_version_id": journeyVersion, "journey_stage": journeyStage})
 	}
 	ok(w, result)
 }

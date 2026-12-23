@@ -11,6 +11,15 @@ export const router = createRouter({
       component: () => import("./components/AppShell.vue"),
       children: [
         { path: "", redirect: "/teacher/dashboard" },
+        { path: "journeys", component: () => import("./pages/Journeys.vue") },
+        {
+          path: "journeys/cases/:id",
+          component: () => import("./pages/teacher/JourneyEditor.vue"),
+        },
+        {
+          path: "journeys/:id",
+          component: () => import("./pages/teacher/JourneyReview.vue"),
+        },
         { path: "revisions", component: () => import("./pages/Revisions.vue") },
         {
           path: "notifications",
@@ -92,6 +101,11 @@ export const router = createRouter({
       component: () => import("./components/AppShell.vue"),
       children: [
         { path: "", redirect: "/student/cases" },
+        { path: "journeys", component: () => import("./pages/Journeys.vue") },
+        {
+          path: "journeys/:assignmentID",
+          component: () => import("./pages/student/JourneyPractice.vue"),
+        },
         { path: "revisions", component: () => import("./pages/Revisions.vue") },
         {
           path: "notifications",

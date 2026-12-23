@@ -83,7 +83,7 @@ func (s *Server) teacherBootstrap(w http.ResponseWriter, r *http.Request, _ map[
 	rows.Close()
 	result["cases"] = cases
 
-	rows, err = s.store.DB.Query(ctx(r), "SELECT id,title,case_id,semester_id,deadline,status,created_by,created_at,exam_minutes FROM assignments ORDER BY created_at DESC")
+	rows, err = s.store.DB.Query(ctx(r), "SELECT id,title,case_id,semester_id,deadline,status,created_by,created_at,exam_minutes,journey_version_id FROM assignments ORDER BY created_at DESC")
 	if err != nil {
 		fail(w, 500, "database_error", "读取作业失败")
 		return
@@ -91,9 +91,9 @@ func (s *Server) teacherBootstrap(w http.ResponseWriter, r *http.Request, _ map[
 	assignments := []any{}
 	for rows.Next() {
 		var aid, title, caseID, semesterID, status, createdBy, created string
-		var deadline *string
+		var deadline, journeyVersion *string
 		var examMinutes int
-		if err := rows.Scan(&aid, &title, &caseID, &semesterID, &deadline, &status, &createdBy, &created, &examMinutes); err != nil {
+		if err := rows.Scan(&aid, &title, &caseID, &semesterID, &deadline, &status, &createdBy, &created, &examMinutes, &journeyVersion); err != nil {
 			rows.Close()
 			fail(w, 500, "database_error", "读取作业失败")
 			return
@@ -112,7 +112,7 @@ func (s *Server) teacherBootstrap(w http.ResponseWriter, r *http.Request, _ map[
 			}
 		}
 		classRows.Close()
-		assignments = append(assignments, map[string]any{"id": aid, "title": title, "case_id": caseID, "semester_id": semesterID, "deadline": deadline, "status": status, "class_ids": classIDs, "created_by": createdBy, "created_at": created, "exam_minutes": examMinutes})
+		assignments = append(assignments, map[string]any{"id": aid, "title": title, "case_id": caseID, "semester_id": semesterID, "deadline": deadline, "status": status, "class_ids": classIDs, "created_by": createdBy, "created_at": created, "exam_minutes": examMinutes, "journey_version_id": journeyVersion})
 	}
 	rows.Close()
 	result["assignments"] = assignments

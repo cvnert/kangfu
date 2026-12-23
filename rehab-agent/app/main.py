@@ -10,6 +10,7 @@ from .schemas import AnalysisRequest, EvaluateRequest, GenerateRequest, InquiryR
 from .training import generate_question
 from .teaching import router as teaching_router
 from .education import router as education_router
+from .journey import router as journey_router
 
 
 app = FastAPI(title="康复临床实训 Agent", version="1.0.0")
@@ -17,6 +18,7 @@ app = FastAPI(title="康复临床实训 Agent", version="1.0.0")
 
 app.include_router(teaching_router)
 app.include_router(education_router)
+app.include_router(journey_router)
 
 @app.get("/health")
 def health():

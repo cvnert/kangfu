@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import AppSelect from "../../components/AppSelect.vue";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useTeacher } from "../../core/data";
 import { api, errorText } from "../../core/api";
+import type { JourneyDraft, JourneyVersion } from "../../core/journey";
 import type { Assignment } from "../../core/types";
 import { date } from "../../core/format";
 import Metric from "../../components/Metric.vue";
@@ -20,7 +21,8 @@ const store = useTeacher(),
     case_id: string;
     class_ids: string[];
     deadline: string;
-    kind: "practice" | "exam";
+    kind: "practice" | "exam" | "journey";
+    journey_version_id: string;
     exam_minutes: number;
   } | null>(null),
   error = ref(""),
@@ -52,7 +54,14 @@ function open(a?: Assignment) {
     title: a?.title || "",
     case_id: a?.case_id || String(route.query.case || ""),
     class_ids: [...(a?.class_ids || [])],
-    kind: a?.exam_minutes ? "exam" : "practice",
+    kind:
+      a?.journey_version_id || route.query.journey
+        ? "journey"
+        : a?.exam_minutes
+          ? "exam"
+          : "practice",
+    journey_version_id:
+      a?.journey_version_id || String(route.query.journey || ""),
     exam_minutes: a?.exam_minutes || 10,
     deadline: a?.deadline
       ? new Date(
@@ -72,6 +81,8 @@ async function save() {
   try {
     const a = edit.value;
     if (!a.class_ids.length) throw new Error("请至少选择一个班级");
+    if (a.kind === "journey" && !a.journey_version_id)
+      throw new Error("请先审核发布阶段资料并选择版本");
     const deadline = a.deadline ? new Date(a.deadline).toISOString() : null;
     if (a.id && a.kind === "exam") {
       await api(`/v1/teacher/assignments/${a.id}`, "PATCH", { title: a.title });
@@ -91,6 +102,7 @@ async function save() {
         class_ids: a.class_ids,
         deadline,
         exam_minutes: a.kind === "exam" ? a.exam_minutes : 0,
+        journey_version_id: a.kind === "journey" ? a.journey_version_id : null,
       });
       await store.load(true);
     }
@@ -117,6 +129,35 @@ async function close(a: Assignment) {
     busy.value = false;
   }
 }
+const versions = ref<JourneyVersion[]>([]),
+  loadingVersions = ref(false);
+watch(
+  () => [edit.value?.case_id, edit.value?.kind],
+  async ([caseID, kind], _, cleanup) => {
+    let cancelled = false;
+    cleanup(() => {
+      cancelled = true;
+    });
+    versions.value = [];
+    loadingVersions.value = false;
+    if (!caseID || kind !== "journey") return;
+    loadingVersions.value = true;
+    try {
+      const d = await api<JourneyDraft>(`/v1/teacher/cases/${caseID}/journey`);
+      if (cancelled) return;
+      versions.value = d.versions;
+      if (
+        edit.value &&
+        !d.versions.some((v) => v.id === edit.value!.journey_version_id)
+      )
+        edit.value.journey_version_id = d.versions[0]?.id || "";
+    } catch (e) {
+      if (!cancelled) error.value = errorText(e);
+    } finally {
+      if (!cancelled) loadingVersions.value = false;
+    }
+  },
+);
 if (route.query.case) open();
 </script>
 <template>
@@ -205,6 +246,7 @@ if (route.query.case) open();
               <RouterLink :to="`/teacher/assignments/${a.id}`"
                 ><strong>{{ a.title }}</strong></RouterLink
               >
+              <p v-if="a.journey_version_id" class="muted">康复全周期实训</p>
               <p v-if="a.exam_minutes" class="muted">
                 问诊考站 · {{ a.exam_minutes }} 分钟
               </p>
@@ -320,9 +362,26 @@ if (route.query.case) open();
         :disabled="busy"
         :options="[
           { label: '普通实训作业', value: 'practice' },
+          { label: '康复全周期实训', value: 'journey' },
           { label: '模拟考站（问诊）', value: 'exam' },
         ]"
       />
+      <label v-if="!edit.id && edit.kind === 'journey'"
+        >阶段资料版本<select
+          v-model="edit.journey_version_id"
+          required
+          :disabled="busy || loadingVersions"
+        >
+          <option value="">请选择已审核发布的版本</option>
+          <option v-for="v in versions" :key="v.id" :value="v.id">
+            版本 {{ v.revision }}
+          </option></select
+        ><RouterLink
+          v-if="edit.case_id"
+          :to="`/teacher/journeys/cases/${edit.case_id}`"
+          >配置或发布阶段资料</RouterLink
+        ></label
+      >
       <label v-if="!edit.id && edit.kind === 'exam'">
         <span>问诊考站时长（分钟）</span>
         <input

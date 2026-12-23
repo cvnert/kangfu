@@ -40,6 +40,7 @@ const teacherLinks = [
   ["班级管理", "classes"],
   ["题库管理", "cases"],
   ["作业", "assignments"],
+  ["康复全周期实训", "journeys"],
   ["作答修改", "revisions"],
   ["班级公告", "announcements"],
   ["教学分析", ""],
@@ -54,6 +55,7 @@ const navIcons: Record<string, IconName> = {
   classes: "classes",
   cases: "qbank",
   assignments: "assignment",
+  journeys: "trending",
   analysis: "analysis",
   grades: "grades",
   ability: "analysis",
@@ -67,6 +69,7 @@ const navIcons: Record<string, IconName> = {
 };
 const studentLinks = [
   ["病例实训", "cases"],
+  ["康复全周期实训", "journeys"],
   ["学习记录", "records"],
   ["能力进阶", "progress"],
   ["专项训练", "training"],

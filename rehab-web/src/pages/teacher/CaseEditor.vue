@@ -192,8 +192,12 @@ async function save(publish: boolean) {
   <PageHead
     :title="existing ? '编辑病例' : '录入病例'"
     description="资料越具体，模拟患者越能准确回答学生的生活情境追问。"
-    ><RouterLink class="button-link" to="/teacher/cases"
-      >返回题库</RouterLink
+    ><RouterLink class="button-link" to="/teacher/cases">返回题库</RouterLink
+    ><RouterLink
+      v-if="form.id"
+      class="button-link"
+      :to="`/teacher/journeys/cases/${form.id}`"
+      >配置全周期实训</RouterLink
     ></PageHead
   >
   <EntryTabs v-if="!existing" />

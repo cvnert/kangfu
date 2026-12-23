@@ -3,12 +3,13 @@ package httpapi
 import (
 	"fmt"
 	"net/http"
+	"rehab-platform/server/internal/auth"
 	"strings"
 	"time"
 )
 
 func (s *Server) assignments(w http.ResponseWriter, r *http.Request, _ map[string]any) {
-	rows, err := s.store.DB.Query(ctx(r), "SELECT a.id,a.title,a.case_id,a.semester_id,a.deadline,a.status,a.created_at,c.title,a.exam_minutes FROM assignments a JOIN cases c ON c.id=a.case_id ORDER BY a.created_at DESC")
+	rows, err := s.store.DB.Query(ctx(r), "SELECT a.id,a.title,a.case_id,a.semester_id,a.deadline,a.status,a.created_at,c.title,a.exam_minutes,a.journey_version_id FROM assignments a JOIN cases c ON c.id=a.case_id ORDER BY a.created_at DESC")
 	if err != nil {
 		fail(w, 500, "database_error", err.Error())
 		return
@@ -17,25 +18,26 @@ func (s *Server) assignments(w http.ResponseWriter, r *http.Request, _ map[strin
 	result := []any{}
 	for rows.Next() {
 		var id, title, caseID, semesterID, status, created, caseTitle string
-		var deadline *string
+		var deadline, journeyVersion *string
 		var examMinutes int
-		if err = rows.Scan(&id, &title, &caseID, &semesterID, &deadline, &status, &created, &caseTitle, &examMinutes); err != nil {
+		if err = rows.Scan(&id, &title, &caseID, &semesterID, &deadline, &status, &created, &caseTitle, &examMinutes, &journeyVersion); err != nil {
 			fail(w, 500, "database_error", err.Error())
 			return
 		}
-		result = append(result, map[string]any{"id": id, "title": title, "case_id": caseID, "case_title": caseTitle, "semester_id": semesterID, "deadline": deadline, "status": status, "created_at": created, "exam_minutes": examMinutes})
+		result = append(result, map[string]any{"id": id, "title": title, "case_id": caseID, "case_title": caseTitle, "semester_id": semesterID, "deadline": deadline, "status": status, "created_at": created, "exam_minutes": examMinutes, "journey_version_id": journeyVersion})
 	}
 	ok(w, result)
 }
 
 func (s *Server) createAssignment(w http.ResponseWriter, r *http.Request, user map[string]any) {
 	var input struct {
-		Title       string   `json:"title"`
-		CaseID      string   `json:"case_id"`
-		SemesterID  string   `json:"semester_id"`
-		ClassIDs    []string `json:"class_ids"`
-		Deadline    *string  `json:"deadline"`
-		ExamMinutes int      `json:"exam_minutes"`
+		Title            string   `json:"title"`
+		CaseID           string   `json:"case_id"`
+		SemesterID       string   `json:"semester_id"`
+		ClassIDs         []string `json:"class_ids"`
+		Deadline         *string  `json:"deadline"`
+		ExamMinutes      int      `json:"exam_minutes"`
+		JourneyVersionID *string  `json:"journey_version_id"`
 	}
 	if body(r, &input) != nil || strings.TrimSpace(input.Title) == "" || input.CaseID == "" || len(input.ClassIDs) == 0 || len(input.ClassIDs) > 100 {
 		fail(w, 422, "validation_error", "作业标题、病例和班级不能为空，单次最多下发 100 个班级")
@@ -63,6 +65,20 @@ func (s *Server) createAssignment(w http.ResponseWriter, r *http.Request, user m
 		fail(w, 422, "case_unpublished", "请先发布病例")
 		return
 	}
+	if input.JourneyVersionID != nil {
+		var caseID, owner string
+		if input.ExamMinutes != 0 || tx.QueryRow(ctx(r), "SELECT case_id,published_by FROM journey_versions WHERE id=$1", *input.JourneyVersionID).Scan(&caseID, &owner) != nil || caseID != input.CaseID || (owner != fmt.Sprint(user["sub"]) && !auth.Role(user, "admin")) {
+			fail(w, 422, "invalid_journey_version", "请选择此病例已经审核发布的连续实训版本，连续实训不使用限时考站")
+			return
+		}
+		if input.Deadline != nil {
+			deadline, err := time.Parse(time.RFC3339, *input.Deadline)
+			if err != nil || !deadline.After(time.Now()) {
+				fail(w, 422, "validation_error", "请选择有效的将来截止时间")
+				return
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for _, classID := range input.ClassIDs {
 		var semesterID string
@@ -86,7 +102,7 @@ func (s *Server) createAssignment(w http.ResponseWriter, r *http.Request, user m
 		seen[classID] = true
 	}
 	aid := newID("assignment")
-	_, err = tx.Exec(ctx(r), "INSERT INTO assignments(id,title,case_id,semester_id,deadline,status,created_by,created_at,exam_minutes) VALUES($1,$2,$3,$4,$5,'ongoing',$6,$7,$8)", aid, strings.TrimSpace(input.Title), input.CaseID, input.SemesterID, input.Deadline, fmt.Sprint(user["sub"]), now(), input.ExamMinutes)
+	_, err = tx.Exec(ctx(r), "INSERT INTO assignments(id,title,case_id,semester_id,deadline,status,created_by,created_at,exam_minutes,journey_version_id) VALUES($1,$2,$3,$4,$5,'ongoing',$6,$7,$8,$9)", aid, strings.TrimSpace(input.Title), input.CaseID, input.SemesterID, input.Deadline, fmt.Sprint(user["sub"]), now(), input.ExamMinutes, input.JourneyVersionID)
 	if err == nil {
 		for classID := range seen {
 			_, err = tx.Exec(ctx(r), "INSERT INTO assignment_classes VALUES($1,$2)", aid, classID)
@@ -110,11 +126,30 @@ func (s *Server) createAssignment(w http.ResponseWriter, r *http.Request, user m
 	ok(w, map[string]any{"id": aid, "status": "ongoing"})
 }
 
-func (s *Server) updateAssignment(w http.ResponseWriter, r *http.Request, _ map[string]any) {
+func (s *Server) updateAssignment(w http.ResponseWriter, r *http.Request, user map[string]any) {
 	var input map[string]any
 	if body(r, &input) != nil {
 		fail(w, 422, "validation_error", "请求体格式错误")
 		return
+	}
+	var journey bool
+	var owner string
+	if s.store.DB.QueryRow(ctx(r), "SELECT journey_version_id IS NOT NULL,created_by FROM assignments WHERE id=$1", id(r)).Scan(&journey, &owner) == nil && journey {
+		if owner != fmt.Sprint(user["sub"]) && !auth.Role(user, "admin") {
+			fail(w, 403, "forbidden", "只能修改自己下发的连续实训作业")
+			return
+		}
+		if raw, exists := input["deadline"]; exists && raw != nil {
+			deadline, valid := raw.(string)
+			if _, err := time.Parse(time.RFC3339, deadline); !valid || err != nil {
+				fail(w, 422, "validation_error", "截止时间格式错误")
+				return
+			}
+		}
+		if status, exists := input["status"]; exists && status != "ongoing" && status != "closed" {
+			fail(w, 422, "validation_error", "作业状态无效")
+			return
+		}
 	}
 	sets, args := []string{}, []any{}
 	for _, key := range []string{"title", "deadline", "status"} {
