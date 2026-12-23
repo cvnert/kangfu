@@ -13,12 +13,12 @@ const route = useRoute(),
   error = ref(""),
   notice = ref("");
 const grades = ref<
-  { module: string; label: string; score: string; reason: string }[]
+  { module: string; label: string; score: string | number; reason: string }[]
 >([]);
-let pending: {
+const pending = ref<{
   request_id: string;
   reviews: { module: string; score: number; reason: string }[];
-} | null = null;
+} | null>(null);
 async function load() {
   view.value = await api(`/v1/teacher/journeys/${route.params.id}`);
   grades.value = view
@@ -36,9 +36,9 @@ async function save() {
   error.value = "";
   notice.value = "";
   try {
-    if (!pending) {
+    if (!pending.value) {
       const reviews = grades.value
-        .filter((g) => g.score.trim() !== "")
+        .filter((g) => String(g.score).trim() !== "")
         .map((g) => ({
           module: g.module,
           score: Number(g.score),
@@ -55,21 +55,21 @@ async function save() {
         )
       )
         throw new Error("成绩为0至100分，每项需填写复核依据");
-      pending = { request_id: crypto.randomUUID(), reviews };
+      pending.value = { request_id: crypto.randomUUID(), reviews };
     }
     view.value = await api(
       `/v1/teacher/journeys/${route.params.id}/review`,
       "POST",
-      pending,
+      pending.value,
     );
-    pending = null;
+    pending.value = null;
     notice.value = "复核已保存，成绩已计入对应能力。";
     await store.load(true);
     await load();
   } catch (e) {
     error.value = errorText(e);
     if (e instanceof ApiError && [403, 404, 409, 422].includes(e.status))
-      pending = null;
+      pending.value = null;
   } finally {
     busy.value = false;
   }
@@ -112,7 +112,10 @@ onMounted(async () => {
       <p class="muted">
         请依据上方对话、观察和方案评分。留空表示暂不评分，0分会作为有效成绩记录。当前训练未开展宣教。
       </p>
-      <fieldset :disabled="busy" class="review-fields">
+      <p v-if="pending" class="notice">
+        上次复核请求尚未确认，请点击保存按钮重试。确认结果后可继续修改。
+      </p>
+      <fieldset :disabled="busy || !!pending" class="review-fields">
         <label v-for="g in grades" :key="g.module"
           >{{ g.label
           }}<input

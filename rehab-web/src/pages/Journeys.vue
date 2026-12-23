@@ -20,7 +20,12 @@ const assignments = computed(() =>
   ).filter((a) => a.journey_version_id && a.title.includes(search.value)),
 );
 const cases = computed(() =>
-  teacher.data.cases.filter((c) => c.title.includes(search.value) && (auth.user?.role==='admin' || c.created_by===(auth.user?.sub||auth.user?.id))),
+  teacher.data.cases.filter(
+    (c) =>
+      c.title.includes(search.value) &&
+      (auth.user?.role === "admin" ||
+        c.created_by === (auth.user?.sub || auth.user?.id)),
+  ),
 );
 async function refresh() {
   busy.value = true;

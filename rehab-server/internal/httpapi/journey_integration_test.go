@@ -24,6 +24,11 @@ func TestJourneyIntegration(t *testing.T) {
 	if dsn == "" {
 		t.Skip("set REHAB_TEST_DATABASE_URL to a dedicated database")
 	}
+	if strings.Contains(dsn, "?") {
+		dsn += "&pool_max_conns=1"
+	} else {
+		dsn += "?pool_max_conns=1"
+	}
 	db, err := store.Open(context.Background(), dsn)
 	if err != nil {
 		t.Fatal(err)
@@ -108,7 +113,12 @@ func TestJourneyIntegration(t *testing.T) {
 	defer upstream.Close()
 	cfg := config.Config{AgentURL: upstream.URL, TokenSecret: prefix}
 	server := New(cfg, db)
-	second := New(cfg, db)
+	db2, err := store.Open(c, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db2.Close()
+	second := New(cfg, db2)
 	tokens := map[string]string{"teacher": auth.IssueToken(prefix, auth.User{ID: "usr_teacher", Role: "teacher"}, time.Hour), "other": auth.IssueToken(prefix, auth.User{ID: prefix + "other", Role: "teacher"}, time.Hour), "one": auth.IssueToken(prefix, auth.User{ID: u1, Role: "student", StudentID: &s1}, time.Hour), "two": auth.IssueToken(prefix, auth.User{ID: u2, Role: "student", StudentID: &s2}, time.Hour)}
 	call := func(s *Server, role, method, path string, input any) *httptest.ResponseRecorder {
 		raw, _ := json.Marshal(input)
@@ -243,6 +253,12 @@ func TestJourneyIntegration(t *testing.T) {
 		t.Fatal("adjustment or education missingness lost")
 	}
 	request("other", "GET", "/v1/teacher/submissions/"+sid, nil, 404)
+	bootstrapDB, openErr := store.Open(c, os.Getenv("REHAB_TEST_DATABASE_URL"))
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	defer bootstrapDB.Close()
+	server = New(cfg, bootstrapDB)
 	otherData := data(request("other", "GET", "/v1/teacher/bootstrap", nil, 200))
 	if strings.Contains(store.JSON(otherData["submissions"]), iid) {
 		t.Fatal("bootstrap leaked another teacher's journey evidence")

@@ -168,6 +168,9 @@ async function command(value?: Record<string, unknown>) {
     if (operation.command.action === "talk") message.value = "";
     if (operation.command.action === "observe") reason.value = "";
     view.value = updated;
+    evidence.value = evidence.value.filter((id) =>
+      updated.turns.some((t) => t.id === id),
+    );
     if (oldStage !== updated.stage) restore();
     if (operation.command.action === "rewind")
       message.value = updated.pending_rewrite?.message || "";

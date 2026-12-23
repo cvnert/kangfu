@@ -18,6 +18,22 @@ import (
 	"rehab-platform/server/internal/store"
 )
 
+// Reuse the connection holding the advisory lock for all reads in that request.
+// Otherwise concurrent instances can consume every pooled connection while each
+// request waits for a second connection to read its view or permissions.
+type journeyConnectionKey struct{}
+type journeyReader interface {
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+func (s *Server) journeyDB(r *http.Request) journeyReader {
+	if conn, ok := r.Context().Value(journeyConnectionKey{}).(*pgxpool.Conn); ok {
+		return conn
+	}
+	return s.store.DB
+}
+
 type journeyError struct {
 	status  int
 	message string
@@ -74,7 +90,7 @@ func (s *Server) journeyAgent(r *http.Request, path string, input any) (map[stri
 
 func (s *Server) ownsJourneyCase(r *http.Request, user map[string]any) bool {
 	var owner string
-	return s.store.DB.QueryRow(ctx(r), "SELECT created_by FROM cases WHERE id=$1", id(r)).Scan(&owner) == nil && (owner == fmt.Sprint(user["sub"]) || auth.Role(user, "admin"))
+	return s.journeyDB(r).QueryRow(ctx(r), "SELECT created_by FROM cases WHERE id=$1", id(r)).Scan(&owner) == nil && (owner == fmt.Sprint(user["sub"]) || auth.Role(user, "admin"))
 }
 func (s *Server) journeyTemplate(w http.ResponseWriter, r *http.Request, user map[string]any) {
 	if !s.ownsJourneyCase(r, user) {
@@ -115,7 +131,7 @@ func (s *Server) journeyTemplate(w http.ResponseWriter, r *http.Request, user ma
 	}
 	var raw []byte
 	var revision int
-	err := s.store.DB.QueryRow(ctx(r), "SELECT revision,template_json FROM journey_drafts WHERE case_id=$1", id(r)).Scan(&revision, &raw)
+	err := s.journeyDB(r).QueryRow(ctx(r), "SELECT revision,template_json FROM journey_drafts WHERE case_id=$1", id(r)).Scan(&revision, &raw)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		journeyFail(w, err)
 		return
@@ -127,7 +143,7 @@ func (s *Server) journeyTemplate(w http.ResponseWriter, r *http.Request, user ma
 			return
 		}
 	}
-	rows, err := s.store.DB.Query(ctx(r), "SELECT id,revision,published_at FROM journey_versions WHERE case_id=$1 ORDER BY revision DESC", id(r))
+	rows, err := s.journeyDB(r).Query(ctx(r), "SELECT id,revision,published_at FROM journey_versions WHERE case_id=$1 ORDER BY revision DESC", id(r))
 	if err != nil {
 		journeyFail(w, err)
 		return
@@ -159,7 +175,7 @@ func (s *Server) publishJourney(w http.ResponseWriter, r *http.Request, user map
 		return
 	}
 	var version string
-	err := s.store.DB.QueryRow(ctx(r), `INSERT INTO journey_versions(id,case_id,revision,template_json,published_by,published_at)
+	err := s.journeyDB(r).QueryRow(ctx(r), `INSERT INTO journey_versions(id,case_id,revision,template_json,published_by,published_at)
  SELECT $1,case_id,revision,template_json,$3,$4 FROM journey_drafts WHERE case_id=$2 AND revision=$5
  ON CONFLICT(case_id,revision) DO UPDATE SET revision=EXCLUDED.revision RETURNING id`, newID("journey_version"), id(r), fmt.Sprint(user["sub"]), now(), input.Revision).Scan(&version)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -193,7 +209,7 @@ func (s *Server) generateJourney(w http.ResponseWriter, r *http.Request, user ma
 		return
 	}
 	var title, p, c string
-	if s.store.DB.QueryRow(ctx(r), "SELECT title,patient_json,content_json FROM cases WHERE id=$1", id(r)).Scan(&title, &p, &c) != nil {
+	if s.journeyDB(r).QueryRow(ctx(r), "SELECT title,patient_json,content_json FROM cases WHERE id=$1", id(r)).Scan(&title, &p, &c) != nil {
 		fail(w, 404, "not_found", "病例不存在")
 		return
 	}
@@ -237,7 +253,7 @@ func (s *Server) journeyWritable(r *http.Request, assignment, student string) bo
 	var status string
 	var deadline *string
 	var archived int
-	err := s.store.DB.QueryRow(ctx(r), `SELECT a.status,a.deadline,GREATEST(c.is_archived,se.is_archived) FROM assignments a
+	err := s.journeyDB(r).QueryRow(ctx(r), `SELECT a.status,a.deadline,GREATEST(c.is_archived,se.is_archived) FROM assignments a
  JOIN assignment_classes ac ON ac.assignment_id=a.id JOIN students st ON st.class_id=ac.class_id
  JOIN classes c ON c.id=st.class_id JOIN semesters se ON se.id=c.semester_id
  WHERE a.id=$1 AND st.id=$2 AND st.status='active' AND a.journey_version_id IS NOT NULL`, assignment, student).Scan(&status, &deadline, &archived)
@@ -268,6 +284,7 @@ func (s *Server) startJourney(w http.ResponseWriter, r *http.Request, user map[s
 		return
 	}
 	defer release()
+	r = r.WithContext(context.WithValue(r.Context(), journeyConnectionKey{}, conn))
 	var existing string
 	err = conn.QueryRow(ctx(r), "SELECT id FROM journey_instances WHERE assignment_id=$1 AND student_id=$2", input.AssignmentID, student).Scan(&existing)
 	if err == nil {
@@ -314,7 +331,7 @@ func (s *Server) startJourney(w http.ResponseWriter, r *http.Request, user map[s
 
 func (s *Server) journeyOwner(r *http.Request, iid string, user map[string]any) (string, string, bool) {
 	var assignment, student, teacher string
-	err := s.store.DB.QueryRow(ctx(r), "SELECT i.assignment_id,i.student_id,a.created_by FROM journey_instances i JOIN assignments a ON a.id=i.assignment_id WHERE i.id=$1", iid).Scan(&assignment, &student, &teacher)
+	err := s.journeyDB(r).QueryRow(ctx(r), "SELECT i.assignment_id,i.student_id,a.created_by FROM journey_instances i JOIN assignments a ON a.id=i.assignment_id WHERE i.id=$1", iid).Scan(&assignment, &student, &teacher)
 	allowed := err == nil && (auth.Role(user, "admin") || auth.Role(user, "teacher") && teacher == fmt.Sprint(user["sub"]) || auth.Role(user, "student") && student == auth.StudentID(user))
 	return assignment, student, allowed
 }
@@ -325,7 +342,7 @@ func (s *Server) writeJourney(w http.ResponseWriter, r *http.Request, iid string
 		return
 	}
 	var raw []byte
-	if s.store.DB.QueryRow(ctx(r), "SELECT view_json FROM journey_instances WHERE id=$1", iid).Scan(&raw) != nil {
+	if s.journeyDB(r).QueryRow(ctx(r), "SELECT view_json FROM journey_instances WHERE id=$1", iid).Scan(&raw) != nil {
 		journeyFail(w, errors.New("view missing"))
 		return
 	}
@@ -338,7 +355,7 @@ func (s *Server) writeJourney(w http.ResponseWriter, r *http.Request, iid string
 	view["assignment_id"] = assignment
 	view["student_id"] = student
 	view["can_write"] = auth.Role(user, "student") && s.journeyWritable(r, assignment, student) && view["stage"] != "complete"
-	rows, err := s.store.DB.Query(ctx(r), "SELECT id,module,teacher_score,adjustment_reason,adjusted_at FROM submissions WHERE journey_instance_id=$1", iid)
+	rows, err := s.journeyDB(r).Query(ctx(r), "SELECT id,module,teacher_score,adjustment_reason,adjusted_at FROM submissions WHERE journey_instance_id=$1", iid)
 	if err != nil {
 		journeyFail(w, err)
 		return
@@ -411,6 +428,7 @@ func (s *Server) commandJourney(w http.ResponseWriter, r *http.Request, user map
 		return
 	}
 	defer release()
+	r = r.WithContext(context.WithValue(r.Context(), journeyConnectionKey{}, conn))
 	serialized := store.JSON(input)
 	done, err := journeyReceipt(r, conn, id(r), input.RequestID, serialized)
 	if err != nil {
@@ -474,11 +492,11 @@ func (s *Server) commandJourney(w http.ResponseWriter, r *http.Request, user map
 
 func (s *Server) assignmentJourneys(w http.ResponseWriter, r *http.Request, user map[string]any) {
 	var owner string
-	if s.store.DB.QueryRow(ctx(r), "SELECT created_by FROM assignments WHERE id=$1 AND journey_version_id IS NOT NULL", id(r)).Scan(&owner) != nil || owner != fmt.Sprint(user["sub"]) && !auth.Role(user, "admin") {
+	if s.journeyDB(r).QueryRow(ctx(r), "SELECT created_by FROM assignments WHERE id=$1 AND journey_version_id IS NOT NULL", id(r)).Scan(&owner) != nil || owner != fmt.Sprint(user["sub"]) && !auth.Role(user, "admin") {
 		fail(w, 404, "not_found", "连续实训作业不存在")
 		return
 	}
-	rows, err := s.store.DB.Query(ctx(r), `SELECT st.id,st.sid,st.name,i.id,COALESCE(i.stage,'not_started'),i.updated_at FROM assignment_classes ac JOIN students st ON st.class_id=ac.class_id LEFT JOIN journey_instances i ON i.assignment_id=ac.assignment_id AND i.student_id=st.id WHERE ac.assignment_id=$1 ORDER BY st.sid`, id(r))
+	rows, err := s.journeyDB(r).Query(ctx(r), `SELECT st.id,st.sid,st.name,i.id,COALESCE(i.stage,'not_started'),i.updated_at FROM assignment_classes ac JOIN students st ON st.class_id=ac.class_id LEFT JOIN journey_instances i ON i.assignment_id=ac.assignment_id AND i.student_id=st.id WHERE ac.assignment_id=$1 ORDER BY st.sid`, id(r))
 	if err != nil {
 		journeyFail(w, err)
 		return
@@ -529,6 +547,7 @@ func (s *Server) reviewJourney(w http.ResponseWriter, r *http.Request, user map[
 		return
 	}
 	defer release()
+	r = r.WithContext(context.WithValue(r.Context(), journeyConnectionKey{}, conn))
 	serialized := store.JSON(input)
 	done, err := journeyReceipt(r, conn, id(r), input.RequestID, serialized)
 	if err != nil {
