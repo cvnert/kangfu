@@ -175,7 +175,7 @@ void load();
             v-else
             :to="`/${role ? 'teacher' : 'student'}/${path}`"
             :class="{
-              'router-link-active': practiceWorkspace && path === 'cases',
+              'router-link-active': (practiceWorkspace && path === 'cases') || (path === 'journeys' && route.path.startsWith(`/${role ? 'teacher' : 'student'}/journeys`)),
             }"
             ><AppIcon :name="navIcons[path!] || 'cases'" />{{
               label

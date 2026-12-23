@@ -214,7 +214,7 @@ func TestJourneyIntegration(t *testing.T) {
 	exec(`DELETE FROM assignment_classes WHERE assignment_id=$1`, a)
 	request("one", "POST", endpoint+"/commands", cmd(2, "talk"), 403)
 	exec(`INSERT INTO assignment_classes VALUES($1,$2)`, a, classID)
-	request("one", "POST", "/v1/student/submissions", map[string]any{"case_id": caseID, "assignment_id": a, "module": "assessment", "payload": map[string]any{}}, 422)
+	request("one", "POST", "/v1/submissions", map[string]any{"case_id": caseID, "assignment_id": a, "module": "assessment", "payload": map[string]any{}}, 422)
 	reviewPath := "/v1/teacher/journeys/" + iid + "/review"
 	review := map[string]any{"request_id": newID("review"), "reviews": []any{map[string]any{"module": "inquiry", "score": 0, "reason": "evidence1"}, map[string]any{"module": "assessment", "score": 80, "reason": "evidence2"}, map[string]any{"module": "treatment", "score": 85, "reason": "evidence3"}}}
 	request("teacher", "POST", reviewPath, review, 409)
