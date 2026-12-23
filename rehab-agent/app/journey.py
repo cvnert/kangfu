@@ -107,7 +107,8 @@ def patient_case(state):
     # Only the active phase is delivered to the model. The complete template stays private.
     return {'patient': template['patient'], 'content': {'journey': True, 'summary': template['background'],
             'stage': state['stage'], 'simulated_day': template['reassessment_day'] if phase == 'reassessment' else 1,
-            'facts': template['facts'], 'current_actions': actions, 'student_records': state['decisions']}}
+            'facts': template['facts'], 'current_actions': actions, 'student_records': state['decisions'],
+            'prior_observations': [o for o in state['observations'] if o['stage'] == 'assessment'] if phase == 'reassessment' else []}}
 
 
 def decision(state, module, label, content, refs):
@@ -133,6 +134,11 @@ def transition(original, action, responder=respond):
         result = responder(patient_case(state), history, message, prior)
         if not isinstance(result, dict) or not isinstance(result.get('reply'), str) or not isinstance(result.get('memory'), dict) or not isinstance(result.get('reaction'), dict):
             raise RuntimeError('患者回复格式异常，原记录已保留')
+        # Keep an unanswered concern across stages until the student addresses it.
+        # Ordinary single-session exercises retain their existing short cooldown.
+        pending_concern = state['memory'].get('interaction', {}).get('pending', '')
+        if pending_concern and result['reaction'].get('response') != '回应' and not result['memory'].get('interaction', {}).get('pending'):
+            result['memory']['interaction']['pending'] = pending_concern
         turn = {**result, 'id': key(), 'message': message, 'stage': stage, 'at': now(), 'before_memory': state['memory']}
         pending = state['pending_rewrite']
         if pending:

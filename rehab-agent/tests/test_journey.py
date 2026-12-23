@@ -51,6 +51,7 @@ class JourneyTests(unittest.TestCase):
         case, history, _, memory = self.calls[-1]
         self.assertEqual(case['content']['simulated_day'], self.template['reassessment_day'])
         self.assertEqual(case['patient'], self.template['patient'])
+        self.assertEqual(len(case['content']['prior_observations']), len(tasks))
         self.assertIn('扣扣子需要帮助', json.dumps(case,ensure_ascii=False))
         self.assertEqual(memory['interaction']['trust'], 4)
         self.assertEqual(history[1]['stage'], 'inquiry')
@@ -127,6 +128,18 @@ class JourneyTests(unittest.TestCase):
         self.template['tasks'].append(copy.deepcopy(self.template['tasks'][0]))
         with self.assertRaises(ValidationError): Template.model_validate(self.template)
         with self.assertRaises(ValidationError): transition(self.state,{'action':'talk','message':'x','stage':'complete'},self.reply)
+
+    def test_unanswered_concern_survives_old_cooldown(self):
+        def responder(case,history,message,memory):
+            memory['interaction']['pending']=''
+            return {'reply':'patient reply','memory':memory,'reaction':{'response':'暂未回应'}}
+        updated=transition(self.state,{'action':'talk','message':'next'},responder)
+        self.assertEqual(updated['memory']['interaction']['pending'],self.template['opening'])
+        def resolved(case,history,message,memory):
+            memory['interaction']['pending']=''
+            return {'reply':'patient reply','memory':memory,'reaction':{'response':'回应'}}
+        updated=transition(updated,{'action':'talk','message':'answer concern'},resolved)
+        self.assertEqual(updated['memory']['interaction']['pending'],'')
 
     def test_fact_verification_repairs_once_and_fails_closed(self):
         answers=iter([{'reply':'unsupported'},{'supported':False,'unsupported_claims':['incorrect fact']},{'reply':'supported'},{'supported':True}])
