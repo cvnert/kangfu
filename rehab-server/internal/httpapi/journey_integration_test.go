@@ -242,6 +242,11 @@ func TestJourneyIntegration(t *testing.T) {
 	if caps[0].(map[string]any)["score"] != float64(76) || caps[3].(map[string]any)["score"] != nil {
 		t.Fatal("adjustment or education missingness lost")
 	}
+	request("other", "GET", "/v1/teacher/submissions/"+sid, nil, 404)
+	otherData := data(request("other", "GET", "/v1/teacher/bootstrap", nil, 200))
+	if strings.Contains(store.JSON(otherData["submissions"]), iid) {
+		t.Fatal("bootstrap leaked another teacher's journey evidence")
+	}
 	request("one", "GET", "/v1/student/submissions", nil, 200)
 	request("teacher", "GET", "/v1/teacher/bootstrap", nil, 200)
 	if end := data(request("two", "GET", "/v1/student/journeys/"+two["id"].(string), nil, 200)); end["version"] != float64(0) || end["stage"] != "inquiry" {

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import copy
 import json
+import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -269,5 +270,6 @@ def update(body: Transition):
             return {'data': {'state': state, 'view': public(state)}}
     except ValueError as error:
         raise HTTPException(422, str(error)[:250])
-    except RuntimeError:
+    except RuntimeError as error:
+        logging.getLogger(__name__).warning('journey_reply_failed type=%s', type(error).__name__)
         raise HTTPException(503, '患者回复未完成或未通过事实核对，原记录已保留，请重试')

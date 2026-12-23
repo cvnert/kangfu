@@ -448,10 +448,10 @@ func (s *Server) createSubmission(w http.ResponseWriter, r *http.Request, user m
 	ok(w, map[string]any{"id": sid, "score": score, "dimensions": dims, "suggestions": suggestions, "provider": data["provider"]})
 }
 
-func (s *Server) submissions(w http.ResponseWriter, r *http.Request, _ map[string]any) {
+func (s *Server) submissions(w http.ResponseWriter, r *http.Request, user map[string]any) {
 	pageNo, limit := page(r)
-	clauses := []string{"1=1"}
-	args := []any{}
+	clauses := []string{"(sub.journey_instance_id IS NULL OR $2 OR sub.assignment_id IN(SELECT id FROM assignments WHERE created_by=$1))"}
+	args := []any{fmt.Sprint(user["sub"]), auth.Role(user, "admin")}
 	if value := r.URL.Query().Get("module"); value != "" {
 		args = append(args, value)
 		clauses = append(clauses, "sub.module=$"+strconv.Itoa(len(args)))
@@ -483,7 +483,15 @@ func (s *Server) submissions(w http.ResponseWriter, r *http.Request, _ map[strin
 	ok(w, map[string]any{"items": result, "meta": meta(pageNo, limit, len(result))})
 }
 
-func (s *Server) submission(w http.ResponseWriter, r *http.Request, _ map[string]any) {
+func (s *Server) submission(w http.ResponseWriter, r *http.Request, user map[string]any) {
+	var journey *string
+	if s.store.DB.QueryRow(ctx(r), "SELECT journey_instance_id FROM submissions WHERE id=$1", id(r)).Scan(&journey) == nil && journey != nil {
+		if _, _, allowed := s.journeyOwner(r, *journey, user); !allowed {
+			fail(w, 404, "not_found", "记录不存在")
+			return
+		}
+	}
+
 	var idValue, module, payload, dimensions, suggestions, submitted string
 	var ai, teacher *float64
 	var elapsed int

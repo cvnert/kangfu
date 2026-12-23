@@ -52,6 +52,7 @@ export interface Taxon {
   rehab_type_id?: string;
 }
 export interface Case {
+  created_by?: string;
   id: string;
   title: string;
   rehab_type_id: string;

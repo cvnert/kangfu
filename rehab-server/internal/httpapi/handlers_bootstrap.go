@@ -2,7 +2,9 @@ package httpapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"rehab-platform/server/internal/auth"
 )
 
 type bootstrapRows interface{ Scan(dest ...any) error }
@@ -22,7 +24,7 @@ func scanAny(rows bootstrapRows, key string) ([]any, error) {
 
 // teacherBootstrap returns the complete teacher workspace snapshot in one request.
 // The browser data layer uses this as its only source of truth; localStorage is only a cache.
-func (s *Server) teacherBootstrap(w http.ResponseWriter, r *http.Request, _ map[string]any) {
+func (s *Server) teacherBootstrap(w http.ResponseWriter, r *http.Request, user map[string]any) {
 	result := map[string]any{}
 	queries := []struct {
 		key    string
@@ -78,12 +80,14 @@ func (s *Server) teacherBootstrap(w http.ResponseWriter, r *http.Request, _ map[
 			fail(w, 500, "database_error", "读取病例失败")
 			return
 		}
-		cases = append(cases, caseMap(cid, title, typeID, diseaseID, difficulty, source, status, patient, content, tags, created, updated))
+		item := caseMap(cid, title, typeID, diseaseID, difficulty, source, status, patient, content, tags, created, updated)
+		item["created_by"] = createdBy
+		cases = append(cases, item)
 	}
 	rows.Close()
 	result["cases"] = cases
 
-	rows, err = s.store.DB.Query(ctx(r), "SELECT id,title,case_id,semester_id,deadline,status,created_by,created_at,exam_minutes,journey_version_id FROM assignments ORDER BY created_at DESC")
+	rows, err = s.store.DB.Query(ctx(r), "SELECT id,title,case_id,semester_id,deadline,status,created_by,created_at,exam_minutes,journey_version_id FROM assignments WHERE journey_version_id IS NULL OR created_by=$1 OR $2 ORDER BY created_at DESC", fmt.Sprint(user["sub"]), auth.Role(user, "admin"))
 	if err != nil {
 		fail(w, 500, "database_error", "读取作业失败")
 		return
@@ -134,7 +138,7 @@ func (s *Server) teacherBootstrap(w http.ResponseWriter, r *http.Request, _ map[
 	rows.Close()
 	result["dimensions"] = dimensions
 
-	rows, err = s.store.DB.Query(ctx(r), "SELECT id,assignment_id,case_id,student_id,module,payload_json,dimensions_json,suggestions_json,ai_score,teacher_score,elapsed_seconds,status,submitted_at FROM submissions ORDER BY submitted_at DESC")
+	rows, err = s.store.DB.Query(ctx(r), "SELECT id,assignment_id,case_id,student_id,module,payload_json,dimensions_json,suggestions_json,ai_score,teacher_score,elapsed_seconds,status,submitted_at FROM submissions WHERE journey_instance_id IS NULL OR $2 OR assignment_id IN(SELECT id FROM assignments WHERE created_by=$1) ORDER BY submitted_at DESC", fmt.Sprint(user["sub"]), auth.Role(user, "admin"))
 	if err != nil {
 		fail(w, 500, "database_error", "读取提交记录失败")
 		return
