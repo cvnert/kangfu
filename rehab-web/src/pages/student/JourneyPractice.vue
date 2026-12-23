@@ -165,7 +165,8 @@ async function command(value?: Record<string, unknown>) {
       operation,
     );
     pending.value = null;
-    if (operation.command.action === "talk") message.value = "";
+    if (["talk", "cancel_rewrite"].includes(String(operation.command.action)))
+      message.value = "";
     if (operation.command.action === "observe") reason.value = "";
     view.value = updated;
     evidence.value = evidence.value.filter((id) =>
@@ -498,9 +499,15 @@ onMounted(load);
   position: relative;
 }
 .ward-scene.concern,
+.ward-scene.concern {
+  background-position: center top;
+}
 .ward-scene.angry {
   background-image: var(--faces-image);
   background-size: 100% 200.8%;
+}
+.ward-scene.concern {
+  background-position: center top;
 }
 .ward-scene.angry {
   background-position: center bottom;
