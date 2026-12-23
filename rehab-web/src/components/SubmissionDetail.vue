@@ -95,7 +95,7 @@ async function coverage() {
     </p>
     <RouterLink
       :to="
-        isTeacher(auth.user?.role || "")
+        isTeacher(auth.user?.role || '')
           ? `/teacher/journeys/${record.payload.journey_id}`
           : `/student/journeys/${record.assignment_id}`
       "
