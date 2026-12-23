@@ -65,7 +65,7 @@ try {
   }
   await teacher.goto(origin+'/app/teacher/ability?class='+studentInfo.class_id+'&student='+studentInfo.id);
   await teacher.getByRole('heading',{name:'学生能力分析',exact:true}).waitFor();
-  await teacher.getByRole('combobox',{name:'选择病例',exact:true}).click();
+  await teacher.locator('.app-select').filter({has:teacher.getByRole('combobox',{name:'选择病例',exact:true})}).locator('.el-select__wrapper').click();
   await teacher.getByRole('option',{name:assignment.title,exact:true}).click();
   const ability=await exportRows('导出能力报告','ability.csv');
   assert.deepEqual(ability.slice(1).map(r=>r[1]),['0','80','85','']);
@@ -77,7 +77,7 @@ try {
   check('teacher ability and class mean preserve 0 / missing scores and link to journey evidence');
   await teacher.goto(origin+'/app/teacher/growth?class='+studentInfo.class_id+'&student='+studentInfo.id);
   await teacher.getByRole('heading',{name:'成长报告',exact:true}).waitFor();
-  await teacher.getByRole('combobox',{name:'病例',exact:true}).click();
+  await teacher.locator('.app-select').filter({has:teacher.getByRole('combobox',{name:'病例',exact:true})}).locator('.el-select__wrapper').click();
   await teacher.getByRole('option',{name:assignment.title,exact:true}).click();
   const growth=await exportRows('导出成长报告','growth.csv');
   assert.equal(growth.length,4);assert.deepEqual(growth.slice(1).map(r=>r[5]).sort(),['0','80','85']);

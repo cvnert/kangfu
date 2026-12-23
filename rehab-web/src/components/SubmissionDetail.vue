@@ -10,6 +10,9 @@ import { modules } from "../core/types";
 import { finalScore } from "../core/analytics";
 import { score, date, duration, number } from "../core/format";
 import { api, errorText } from "../core/api";
+import { useAuth } from "../core/auth";
+import { isTeacher } from "../core/permissions";
+const auth = useAuth();
 const props = withDefaults(
   defineProps<{
     record: Submission;
@@ -92,7 +95,7 @@ async function coverage() {
     </p>
     <RouterLink
       :to="
-        teacher
+        isTeacher(auth.user?.role || "")
           ? `/teacher/journeys/${record.payload.journey_id}`
           : `/student/journeys/${record.assignment_id}`
       "
