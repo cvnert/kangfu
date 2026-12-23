@@ -33,7 +33,7 @@
 
 现有 Agent 模型配置继续使用。Agent 应通过内部网络或本机地址供 Go 调用，不应把接收内部状态的 Agent 路由直接开放给学生浏览器。此分支没有新增模型密钥、服务器凭据或真实患者资料。
 
-本地联调使用专用 PostgreSQL 库，API 为 `127.0.0.1:18100`，Agent 为 `127.0.0.1:18101`，Vue 为 `127.0.0.1:15173/app/`。Vite 可通过 `REHAB_API_PROXY` 指向测试 API。正式域名服务没有在本次联调中更新。
+本地联调使用专用 PostgreSQL 库，API 为 `127.0.0.1:18100`，Agent 为 `127.0.0.1:18101`，Vue 为 `127.0.0.1:15173/app/`。Vite 可通过 `REHAB_API_PROXY` 指向测试 API。联调完成后，经用户授权于 2026 年 12 月 24 日部署到正式域名，见[部署记录](rehab-journey-deployment.md)。
 
 ## 验证方法
 
@@ -43,4 +43,4 @@
 - `rehab-web/tests/journey-browser.mjs` 使用 Playwright、隔离服务和测试账号，覆盖教师发布下发、真实模型对话、三阶段操作、刷新续接、丢失响应重试、第二名学生、教师复核、导出和移动布局。默认只允许 `127.0.0.1`。可通过 `PLAYWRIGHT_MODULE`、`EDGE_PATH`、`JOURNEY_TEST_ORIGIN` 和 `JOURNEY_TEST_OUTPUT` 指定本地测试工具和输出位置。
 - 继续运行 `rehab-web/tests/journey-ui.mjs`，使用同一输出目录中的 `results.json` 和隔离数据库，检查证据跳转、教师能力／成长／成绩／学情导出、TXT／JSON 导入及真实模型草稿生成。此脚本修改测试病例的草稿，不发布生成结果。
 
-实际测试结论见[验收记录](rehab-journey-acceptance.md)。模型测试是有限样例，完整课堂并发、更多疾病模板、长周期对话及正式服务器部署仍需后续验证。
+实际测试结论见[验收记录](rehab-journey-acceptance.md)和[部署记录](rehab-journey-deployment.md)。模型测试是有限样例，完整课堂并发、更多疾病模板、长周期对话及服务器负载仍需后续验证。

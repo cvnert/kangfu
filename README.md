@@ -14,7 +14,7 @@
 
 ## 最近更新
 
-2026 年 12 月 24 日，`rehab-journey` 功能分支接入“康复全周期实训”侧边栏入口，支持教师发布阶段病例、学生连续完成问诊／初评／复评和教师复核能力成绩。已在独立数据库完成本地联调，尚未部署到正式域名。详见[接入说明](docs/rehab-journey-integration.md)和[验收记录](docs/rehab-journey-acceptance.md)。
+2026 年 12 月 24 日，`rehab-journey` 功能分支接入“康复全周期实训”侧边栏入口，支持教师发布阶段病例、学生连续完成问诊／初评／复评和教师复核能力成绩。已完成本地联调并部署到正式域名。详见[接入说明](docs/rehab-journey-integration.md)、[验收记录](docs/rehab-journey-acceptance.md)和[部署记录](docs/rehab-journey-deployment.md)。
 
 2026 年 12 月 22 日新增了作答退回修改、独立重交期限、原记录保留与前后对照。专项训练支持题目和答题历史保存、错题复习、收藏及掌握标记，重练已保存题目无需重新调用 AI。顶部消息中心提供未读通知，教师可向指定班级发布公告。
 

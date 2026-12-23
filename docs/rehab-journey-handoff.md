@@ -1,6 +1,6 @@
 # 沉浸式康复实训开发交接
 
-> 2026 年 12 月 24 日补充。用户已授权接入正式工程并新增侧边栏入口，`rehab-journey` 功能分支已完成三阶段本地联调。当前状态见[接入说明](rehab-journey-integration.md)和[验收记录](rehab-journey-acceptance.md)。下文保留原型交接背景，其中“暂不接入”的授权状态已经更新。正式域名尚未部署此功能。
+> 2026 年 12 月 24 日补充。用户已授权接入正式工程并新增侧边栏入口，`rehab-journey` 功能分支已完成三阶段本地联调，并在用户确认后部署到正式域名。当前状态见[接入说明](rehab-journey-integration.md)、[验收记录](rehab-journey-acceptance.md)和[部署记录](rehab-journey-deployment.md)。下文保留原型交接背景，其中“暂不接入”的授权状态已经更新。
 
 **接手位置**　正式项目 [cvnert/kangfu](https://github.com/cvnert/kangfu) 的代码基线为 `ae99423`。已验证交互方向的是 [橘子病房 · 床旁对话版](https://github.com/cvnert/kangfu/tree/ba0f5844abaaa9a0b8471057e99591b2919e5776)。正式平台已有单项训练，但尚未接入全周期实训。此次交接只增加文档与独立附件。
 

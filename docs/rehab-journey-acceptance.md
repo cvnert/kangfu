@@ -2,6 +2,8 @@
 
 验证日期为 2026 年 12 月 24 日。本记录对应 `rehab-journey` 功能分支，基线为 `main` 的 `afd989e`。教师端和学生端均增加“康复全周期实训”侧边栏入口。
 
+此文记录部署前的本地验收。随后用户授权部署，正式域名的更新及线上检查结果另见[部署记录](rehab-journey-deployment.md)。
+
 ## 验证环境与结论
 
 使用 Windows、Edge、Vue 开发服务、Go API、Python Agent 和独立 PostgreSQL 数据库 `rehab_journey_test` 联调。主项目原数据库及正式域名没有更新。真实对话调用已配置的 DeepSeek 服务，没有使用规则回复代替模型验收。
